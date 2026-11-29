@@ -1,0 +1,39 @@
+
+@import "tailwindcss";
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: Inter, system-ui, sans-serif;
+}
+
+/* DARK THEME - DEFAULT */
+html.dark {
+    color-scheme: dark;
+    background: #080808;
+    color: #ffffff;
+}
+
+/* LIGHT THEME */
+html.light {
+    color-scheme: light;
+    background: #f5f5f5;
+    color: #111111;
+}
+
+html.light body {
+    background: #f5f5f5;
+    color: #111111;
+}
+
+html.dark body {
+    background: #080808;
+    color: #ffffff;
+}

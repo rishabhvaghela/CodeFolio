@@ -1,0 +1,12 @@
+
+User-agent: *
+Allow: /
+
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /portfolio-profile
+Disallow: /projects
+Disallow: /templates
+Disallow: /settings
+
+Sitemap: https://YOUR-PRODUCTION-DOMAIN/sitemap.xml

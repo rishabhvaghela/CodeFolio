@@ -1,0 +1,562 @@
+import { API_ORIGIN } from "../config/api";
+import { useEffect, useState } from "react";
+import {
+    Plus,
+    Pencil,
+    Trash2,
+    GitBranch,
+    ExternalLink,
+    X,
+    Save
+} from "lucide-react";
+
+import Sidebar from "../components/Sidebar.jsx";
+import Header from "../components/Header.jsx";
+import { useTheme } from "../context/ThemeContext";
+
+const API_URL = `${API_ORIGIN}/api/projects`;
+
+const emptyForm = {
+    title: "",
+    description: "",
+    techStack: [],
+    repoLink: "",
+    liveLink: "",
+    screenshot: ""
+};
+
+function Projects() {
+    const { theme } = useTheme();
+    const isDark = theme === "dark";
+
+    const colors = {
+        page: isDark ? "bg-[#080808]" : "bg-gray-50",
+        text: isDark ? "text-white" : "text-gray-900",
+        muted: isDark ? "text-gray-500" : "text-gray-600",
+        label: isDark ? "text-gray-400" : "text-gray-700",
+        card: isDark
+            ? "border-white/10 bg-[#111111]"
+            : "border-gray-200 bg-white",
+        input: isDark
+            ? "bg-[#080808] border-white/10 text-white placeholder:text-gray-600 focus:border-white"
+            : "bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-gray-900",
+        primaryButton: isDark
+            ? "bg-white text-black hover:bg-gray-200"
+            : "bg-gray-900 text-white hover:bg-gray-700",
+        iconButton: isDark
+            ? "text-gray-400 hover:text-white"
+            : "text-gray-500 hover:text-gray-900",
+        technology: isDark
+            ? "text-blue-300 border-blue-500/20"
+            : "text-blue-700 border-blue-600/30",
+        link: isDark
+            ? "text-gray-300 hover:text-white"
+            : "text-gray-600 hover:text-gray-900",
+        tag: isDark
+            ? "border-white/20 text-white"
+            : "border-gray-300 text-gray-800"
+    };
+
+    const [projects, setProjects] = useState([]);
+    const [formData, setFormData] = useState(emptyForm);
+    const [techInput, setTechInput] = useState("");
+
+    const [editingId, setEditingId] = useState(null);
+    const [showForm, setShowForm] = useState(false);
+
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+
+    const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+
+    const getToken = () =>
+        localStorage.getItem("codefolio_token");
+
+    // FETCH PROJECTS
+    const fetchProjects = async () => {
+        try {
+            const response = await fetch(API_URL, {
+                headers: {
+                    Authorization: `Bearer ${getToken()}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to fetch projects");
+            }
+
+            setProjects(data.projects || []);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchProjects();
+    }, []);
+
+    // HANDLE INPUT
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+    // ADD TECHNOLOGY
+    const addTechnology = () => {
+        const tech = techInput.trim();
+
+        if (!tech) return;
+
+        const exists = formData.techStack.some(
+            (item) => item.toLowerCase() === tech.toLowerCase()
+        );
+
+        if (exists) {
+            setError("Technology already added.");
+            return;
+        }
+
+        setFormData((prev) => ({
+            ...prev,
+            techStack: [...prev.techStack, tech]
+        }));
+
+        setTechInput("");
+        setError("");
+    };
+
+    // REMOVE TECHNOLOGY
+    const removeTechnology = (technology) => {
+        setFormData((prev) => ({
+            ...prev,
+            techStack: prev.techStack.filter(
+                (item) => item !== technology
+            )
+        }));
+    };
+
+    // OPEN ADD FORM
+    const openAddForm = () => {
+        setEditingId(null);
+        setFormData(emptyForm);
+        setTechInput("");
+        setMessage("");
+        setError("");
+        setShowForm(true);
+    };
+
+    // OPEN EDIT FORM
+    const openEditForm = (project) => {
+        setEditingId(project._id);
+
+        setFormData({
+            title: project.title || "",
+            description: project.description || "",
+            techStack: project.techStack || [],
+            repoLink: project.repoLink || "",
+            liveLink: project.liveLink || "",
+            screenshot: project.screenshot || ""
+        });
+
+        setTechInput("");
+        setMessage("");
+        setError("");
+        setShowForm(true);
+    };
+
+    // SAVE PROJECT
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        setSaving(true);
+        setError("");
+        setMessage("");
+
+        try {
+            const token = getToken();
+
+            const response = await fetch(
+                editingId ? `${API_URL}/${editingId}` : API_URL,
+                {
+                    method: editingId ? "PUT" : "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify(formData)
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to save project");
+            }
+
+            setMessage(data.message);
+            setShowForm(false);
+            setFormData(emptyForm);
+            setEditingId(null);
+
+            await fetchProjects();
+
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    // DELETE PROJECT
+    const handleDelete = async (id) => {
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this project?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setError("");
+            setMessage("");
+
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${getToken()}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to delete project");
+            }
+
+            setMessage(data.message);
+            await fetchProjects();
+
+        } catch (err) {
+            setError(err.message);
+        }
+    };
+
+    return (
+        <div className={`min-h-screen flex transition-colors ${colors.page}`}>
+            <Sidebar />
+
+            <main className="flex-1 min-w-0">
+                <Header />
+
+                <div className="p-8">
+
+                    {/* PAGE HEADER */}
+                    <div className="flex flex-wrap justify-between items-center gap-4 mb-8">
+                        <div>
+                            <h1 className={`text-3xl font-bold ${colors.text}`}>
+                                My Projects
+                            </h1>
+
+                            <p className={`${colors.muted} mt-2`}>
+                                Manage your developer projects.
+                            </p>
+                        </div>
+
+                        <button
+                            onClick={openAddForm}
+                            className={`px-5 py-3 flex items-center gap-2 font-semibold ${colors.primaryButton}`}
+                        >
+                            <Plus size={18} />
+                            Add Project
+                        </button>
+                    </div>
+
+                    {/* MESSAGES */}
+                    {message && (
+                        <p className="text-green-500 mb-5">{message}</p>
+                    )}
+
+                    {error && (
+                        <p className="text-red-500 mb-5">{error}</p>
+                    )}
+
+                    {/* PROJECT FORM */}
+                    {showForm && (
+                        <section className={`border p-6 mb-8 ${colors.card}`}>
+
+                            <div className="flex justify-between items-center mb-6">
+                                <h2 className={`text-xl font-semibold ${colors.text}`}>
+                                    {editingId ? "Edit Project" : "Add New Project"}
+                                </h2>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setShowForm(false)}
+                                    className={colors.iconButton}
+                                >
+                                    <X size={22} />
+                                </button>
+                            </div>
+
+                            <form onSubmit={handleSubmit} className="space-y-5">
+
+                                <div>
+                                    <label className={`block text-sm mb-2 ${colors.label}`}>
+                                        Project Title *
+                                    </label>
+
+                                    <input
+                                        name="title"
+                                        value={formData.title}
+                                        onChange={handleChange}
+                                        required
+                                        placeholder="Enter project title"
+                                        className={`w-full border p-3 outline-none ${colors.input}`}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className={`block text-sm mb-2 ${colors.label}`}>
+                                        Description *
+                                    </label>
+
+                                    <textarea
+                                        name="description"
+                                        value={formData.description}
+                                        onChange={handleChange}
+                                        required
+                                        rows="4"
+                                        placeholder="Describe your project..."
+                                        className={`w-full border p-3 outline-none resize-none ${colors.input}`}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className={`block text-sm mb-2 ${colors.label}`}>
+                                        Technologies Used
+                                    </label>
+
+                                    <div className="flex gap-3">
+                                        <input
+                                            value={techInput}
+                                            onChange={(e) => setTechInput(e.target.value)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === "Enter") {
+                                                    e.preventDefault();
+                                                    addTechnology();
+                                                }
+                                            }}
+                                            placeholder="React, Node.js, MongoDB..."
+                                            className={`flex-1 min-w-0 border p-3 outline-none ${colors.input}`}
+                                        />
+
+                                        <button
+                                            type="button"
+                                            onClick={addTechnology}
+                                            className={`px-5 font-semibold ${colors.primaryButton}`}
+                                        >
+                                            Add
+                                        </button>
+                                    </div>
+
+                                    <div className="flex flex-wrap gap-2 mt-4">
+                                        {formData.techStack.map((tech) => (
+                                            <button
+                                                key={tech}
+                                                type="button"
+                                                onClick={() => removeTechnology(tech)}
+                                                className={`border px-3 py-2 text-sm hover:border-red-500 ${colors.tag}`}
+                                                title="Remove technology"
+                                            >
+                                                {tech} ×
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className={`block text-sm mb-2 ${colors.label}`}>
+                                        GitHub Repository URL
+                                    </label>
+
+                                    <input
+                                        type="url"
+                                        name="repoLink"
+                                        value={formData.repoLink}
+                                        onChange={handleChange}
+                                        placeholder="https://github.com/username/project"
+                                        className={`w-full border p-3 outline-none ${colors.input}`}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className={`block text-sm mb-2 ${colors.label}`}>
+                                        Live Demo URL
+                                    </label>
+
+                                    <input
+                                        type="url"
+                                        name="liveLink"
+                                        value={formData.liveLink}
+                                        onChange={handleChange}
+                                        placeholder="https://yourproject.com"
+                                        className={`w-full border p-3 outline-none ${colors.input}`}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className={`block text-sm mb-2 ${colors.label}`}>
+                                        Screenshot URL
+                                    </label>
+
+                                    <input
+                                        type="url"
+                                        name="screenshot"
+                                        value={formData.screenshot}
+                                        onChange={handleChange}
+                                        placeholder="https://example.com/screenshot.png"
+                                        className={`w-full border p-3 outline-none ${colors.input}`}
+                                    />
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    disabled={saving}
+                                    className={`px-6 py-3 flex items-center gap-2 font-semibold disabled:opacity-50 ${colors.primaryButton}`}
+                                >
+                                    <Save size={18} />
+                                    {saving
+                                        ? "Saving..."
+                                        : editingId
+                                            ? "Update Project"
+                                            : "Save Project"}
+                                </button>
+
+                            </form>
+                        </section>
+                    )}
+
+                    {/* PROJECT LIST */}
+                    {loading ? (
+                        <p className={colors.label}>Loading projects...</p>
+                    ) : projects.length === 0 ? (
+                        <div className={`border p-12 text-center ${colors.card}`}>
+                            <FolderKanbanFallback isDark={isDark} />
+
+                            <h2 className={`text-xl font-semibold mt-4 ${colors.text}`}>
+                                No Projects Yet
+                            </h2>
+
+                            <p className={`${colors.muted} mt-2`}>
+                                Add your first project to showcase your work.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            {projects.map((project) => (
+                                <article
+                                    key={project._id}
+                                    className={`border overflow-hidden ${colors.card}`}
+                                >
+                                    {project.screenshot && (
+                                        <img
+                                            src={project.screenshot}
+                                            alt={project.title}
+                                            className="w-full h-48 object-cover"
+                                        />
+                                    )}
+
+                                    <div className="p-6">
+                                        <div className="flex justify-between gap-4">
+                                            <h2 className={`text-xl font-semibold ${colors.text}`}>
+                                                {project.title}
+                                            </h2>
+
+                                            <div className="flex gap-3">
+                                                <button
+                                                    onClick={() => openEditForm(project)}
+                                                    className={colors.iconButton}
+                                                    title="Edit project"
+                                                >
+                                                    <Pencil size={18} />
+                                                </button>
+
+                                                <button
+                                                    onClick={() => handleDelete(project._id)}
+                                                    className="text-gray-400 hover:text-red-500"
+                                                    title="Delete project"
+                                                >
+                                                    <Trash2 size={18} />
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <p className={`${colors.label} text-sm mt-3 leading-6`}>
+                                            {project.description}
+                                        </p>
+
+                                        <div className="flex flex-wrap gap-2 mt-5">
+                                            {(project.techStack || []).map((tech) => (
+                                                <span
+                                                    key={tech}
+                                                    className={`text-xs border px-3 py-1 ${colors.technology}`}
+                                                >
+                                                    {tech}
+                                                </span>
+                                            ))}
+                                        </div>
+
+                                        <div className="flex flex-wrap gap-5 mt-6">
+                                            {project.repoLink && (
+                                                <a
+                                                    href={project.repoLink}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className={`${colors.link} flex items-center gap-2 text-sm`}
+                                                >
+                                                    <GitBranch size={16} />
+                                                    GitHub
+                                                </a>
+                                            )}
+
+                                            {project.liveLink && (
+                                                <a
+                                                    href={project.liveLink}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className={`${colors.link} flex items-center gap-2 text-sm`}
+                                                >
+                                                    <ExternalLink size={16} />
+                                                    Live Demo
+                                                </a>
+                                            )}
+                                        </div>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    )}
+
+                </div>
+            </main>
+        </div>
+    );
+}
+
+function FolderKanbanFallback({ isDark }) {
+    return (
+        <div className={`${isDark ? "text-gray-500" : "text-gray-400"} text-4xl`}>
+            <Plus size={36} className="mx-auto" />
+        </div>
+    );
+}
+
+export default Projects;

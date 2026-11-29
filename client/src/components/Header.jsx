@@ -1,0 +1,316 @@
+import { API_ORIGIN } from "../config/api";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+    Bell,
+    Search,
+    User,
+    LogOut,
+    X,
+    Mail
+} from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
+
+function Header() {
+    const navigate = useNavigate();
+    const { theme } = useTheme();
+    const isDark = theme === "dark";
+
+    const [user, setUser] = useState({
+        name: "User",
+        username: ""
+    });
+
+    const [showSearch, setShowSearch] = useState(false);
+    const [showNotifications, setShowNotifications] = useState(false);
+    const [showProfile, setShowProfile] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+
+    const colors = {
+        text: isDark ? "text-white" : "text-gray-900",
+        muted: isDark ? "text-gray-400" : "text-gray-600",
+        subtle: isDark ? "text-gray-500" : "text-gray-500",
+        border: isDark ? "border-white/10" : "border-gray-200",
+        panel: isDark
+            ? "bg-[#111111] border-white/10"
+            : "bg-white border-gray-200",
+        hover: isDark
+            ? "hover:bg-white/10 hover:text-white"
+            : "hover:bg-gray-100 hover:text-gray-900"
+    };
+
+    useEffect(() => {
+        const fetchUser = async () => {
+            try {
+                const token = localStorage.getItem("codefolio_token");
+
+                if (!token) return;
+
+                const response = await fetch(
+                    `${API_ORIGIN}/api/templates`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    setUser({
+                        name: data.name || "User",
+                        username: data.username || ""
+                    });
+                }
+            } catch (error) {
+                console.error("Unable to fetch user:", error);
+            }
+        };
+
+        fetchUser();
+    }, []);
+
+    const initials = user.name
+        .split(" ")
+        .filter(Boolean)
+        .map((word) => word[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
+
+    const searchItems = [
+        { name: "Dashboard", path: "/dashboard" },
+        { name: "Profile", path: "/profile" },
+        { name: "Projects", path: "/projects" },
+        { name: "Templates", path: "/templates" },
+        { name: "Settings", path: "/settings" },
+        { name: "Contact Us", path: "/contact" }
+    ];
+
+    const filteredItems = searchItems.filter((item) =>
+        item.name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const handleLogout = () => {
+        localStorage.removeItem("codefolio_token");
+        navigate("/login");
+    };
+
+    const closePanels = () => {
+        setShowSearch(false);
+        setShowNotifications(false);
+        setShowProfile(false);
+    };
+
+    const iconButtonClass = `${colors.muted} transition ${
+        isDark ? "hover:text-white" : "hover:text-black"
+    }`;
+
+    const menuItemClass = `flex items-center gap-3 px-3 py-2 text-sm ${colors.muted} ${colors.hover} transition`;
+
+    return (
+        <header className={`min-h-20 border-b ${colors.border} flex items-center justify-between px-8 relative`}>
+
+            {/* HEADER TITLE */}
+            <div>
+                <h2 className={`${colors.text} text-xl font-semibold`}>
+                    Dashboard
+                </h2>
+
+                <p className={`${colors.subtle} text-sm`}>
+                    Manage your developer portfolio
+                </p>
+            </div>
+
+            <div className="flex items-center gap-5">
+
+                {/* SEARCH */}
+                <button
+                    type="button"
+                    onClick={() => {
+                        setShowSearch(!showSearch);
+                        setShowNotifications(false);
+                        setShowProfile(false);
+                    }}
+                    className={iconButtonClass}
+                    aria-label="Search"
+                >
+                    <Search size={20} />
+                </button>
+
+                {/* NOTIFICATIONS */}
+                <button
+                    type="button"
+                    onClick={() => {
+                        setShowNotifications(!showNotifications);
+                        setShowSearch(false);
+                        setShowProfile(false);
+                    }}
+                    className={iconButtonClass}
+                    aria-label="Notifications"
+                >
+                    <Bell size={20} />
+                </button>
+
+                {/* PROFILE ICON */}
+                <button
+                    type="button"
+                    onClick={() => {
+                        setShowProfile(!showProfile);
+                        setShowSearch(false);
+                        setShowNotifications(false);
+                    }}
+                    title={user.name}
+                    className="w-9 h-9 bg-blue-600 flex items-center justify-center text-white font-semibold hover:bg-blue-500 transition"
+                >
+                    {initials || "U"}
+                </button>
+
+            </div>
+
+            {/* SEARCH PANEL */}
+            {showSearch && (
+                <div className={`absolute right-28 top-16 z-50 w-72 border shadow-xl ${colors.panel}`}>
+
+                    <div className={`flex items-center border-b ${colors.border} px-3`}>
+                        <Search size={17} className={colors.subtle} />
+
+                        <input
+                            type="text"
+                            autoFocus
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder="Search pages..."
+                            className={`w-full bg-transparent p-3 text-sm outline-none ${colors.text}`}
+                        />
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setShowSearch(false);
+                                setSearchQuery("");
+                            }}
+                            className={`${colors.subtle} ${isDark ? "hover:text-white" : "hover:text-black"}`}
+                        >
+                            <X size={16} />
+                        </button>
+                    </div>
+
+                    <div className="p-2">
+                        {filteredItems.length > 0 ? (
+                            filteredItems.map((item) => (
+                                <button
+                                    key={item.path}
+                                    type="button"
+                                    onClick={() => {
+                                        navigate(item.path);
+                                        closePanels();
+                                        setSearchQuery("");
+                                    }}
+                                    className={`w-full text-left px-3 py-2 text-sm ${colors.muted} ${colors.hover} transition`}
+                                >
+                                    {item.name}
+                                </button>
+                            ))
+                        ) : (
+                            <p className={`${colors.subtle} text-sm p-3`}>
+                                No results found.
+                            </p>
+                        )}
+                    </div>
+
+                </div>
+            )}
+
+            {/* NOTIFICATION PANEL */}
+            {showNotifications && (
+                <div className={`absolute right-16 top-16 z-50 w-72 border shadow-xl ${colors.panel}`}>
+
+                    <div className={`flex justify-between items-center p-4 border-b ${colors.border}`}>
+                        <h3 className={`${colors.text} font-semibold`}>
+                            Notifications
+                        </h3>
+
+                        <button
+                            type="button"
+                            onClick={() => setShowNotifications(false)}
+                            className={`${colors.subtle} ${isDark ? "hover:text-white" : "hover:text-black"}`}
+                        >
+                            <X size={17} />
+                        </button>
+                    </div>
+
+                    <div className="p-8 text-center">
+                        <Bell
+                            size={25}
+                            className={`${colors.subtle} mx-auto mb-3`}
+                        />
+
+                        <p className={`${colors.muted} text-sm`}>
+                            You're all caught up!
+                        </p>
+
+                        <p className={`${colors.subtle} text-xs mt-2`}>
+                            No new notifications.
+                        </p>
+                    </div>
+
+                </div>
+            )}
+
+            {/* PROFILE MENU */}
+            {showProfile && (
+                <div className={`absolute right-8 top-16 z-50 w-56 border shadow-xl ${colors.panel}`}>
+
+                    <div className={`p-4 border-b ${colors.border}`}>
+                        <p className={`${colors.text} text-sm font-semibold`}>
+                            {user.name}
+                        </p>
+
+                        <p className={`${colors.subtle} text-xs mt-1`}>
+                            Developer Account
+                        </p>
+                    </div>
+
+                    <div className="p-2">
+
+                        <Link
+                            to="/profile"
+                            onClick={closePanels}
+                            className={menuItemClass}
+                        >
+                            <User size={16} />
+                            My Profile
+                        </Link>
+
+                        <Link
+                            to="/contact"
+                            onClick={closePanels}
+                            className={menuItemClass}
+                        >
+                            <Mail size={16} />
+                            Contact Us
+                        </Link>
+
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            className={`w-full flex items-center gap-3 px-3 py-2 text-sm text-red-500 ${
+                                isDark ? "hover:bg-white/10" : "hover:bg-gray-100"
+                            }`}
+                        >
+                            <LogOut size={16} />
+                            Logout
+                        </button>
+
+                    </div>
+
+                </div>
+            )}
+
+        </header>
+    );
+}
+
+export default Header;
