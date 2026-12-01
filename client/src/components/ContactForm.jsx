@@ -41,7 +41,9 @@ function ContactForm({ username }) {
                 throw new Error(data.message || "Failed to send message");
             }
 
-            setFeedback("Message sent successfully!");
+            setFeedback(
+                data.message || "Your message has been received successfully!"
+            );
             setFormData({
                 name: "",
                 email: "",
@@ -95,11 +97,11 @@ function ContactForm({ username }) {
                 disabled={loading}
                 className="bg-gray-900 px-6 py-3 text-white disabled:opacity-50"
             >
-                {loading ? "Sending..." : "Send Message"}
+                {loading ? "Submitting..." : "Send Message"}
             </button>
 
             {feedback && (
-                <p role="status" aria-live="polite" className="text-sm">
+                <p role="status" aria-live="polite" className="text-sm text-green-600">
                     {feedback}
                 </p>
             )}

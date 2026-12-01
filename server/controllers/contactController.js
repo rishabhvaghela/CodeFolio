@@ -1,8 +1,22 @@
+
 const User = require("../models/User");
 const PortfolioProfile = require("../models/PortfolioProfile");
 const { sendBrandedEmail } = require("../utils/mailer");
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Send email without blocking the HTTP response.
+const sendEmailInBackground = (emailOptions, logPrefix) => {
+    setImmediate(() => {
+        sendBrandedEmail(emailOptions)
+            .then(() => {
+                console.log(`${logPrefix}: Email sent successfully`);
+            })
+            .catch((error) => {
+                console.error(`${logPrefix}:`, error.message);
+            });
+    });
+};
 
 const validateContactFields = ({ name, email, message, subject }) => {
     if (
@@ -46,7 +60,7 @@ const validateContactFields = ({ name, email, message, subject }) => {
     return { value: clean };
 };
 
-// Send a visitor's message to the owner of a public portfolio.
+// Public portfolio contact form
 const sendContactMessage = async (req, res) => {
     try {
         const { username } = req.params;
@@ -80,7 +94,7 @@ const sendContactMessage = async (req, res) => {
         const recipientEmail = portfolioProfile?.contactEmail || user.email;
         const ownerName = portfolioProfile?.fullName || user.name;
 
-        await sendBrandedEmail({
+        const emailOptions = {
             to: recipientEmail,
             replyTo: email,
             subject: `New portfolio message from ${name}`,
@@ -94,23 +108,25 @@ const sendContactMessage = async (req, res) => {
                 { label: "Message", value: message }
             ],
             note: "You can reply directly to this email to respond to the sender."
-        });
+        };
 
-        return res.status(200).json({
+        sendEmailInBackground(emailOptions, "Portfolio Contact Email");
+
+        return res.status(202).json({
             success: true,
-            message: "Your message has been sent successfully"
+            message: "Your message has been received. Email notification is being processed."
         });
     } catch (error) {
         console.error("Contact Email Error:", error.message);
 
         return res.status(500).json({
             success: false,
-            message: "Unable to send message. Please try again later."
+            message: "Unable to process your message. Please try again later."
         });
     }
 };
 
-// Send a message submitted through CodeFolio's own Contact page to support.
+// CodeFolio platform contact form
 const sendPlatformContactMessage = async (req, res) => {
     try {
         const validation = validateContactFields(req.body || {});
@@ -122,9 +138,16 @@ const sendPlatformContactMessage = async (req, res) => {
             });
         }
 
+        if (!process.env.EMAIL_USER) {
+            return res.status(503).json({
+                success: false,
+                message: "Contact service is currently unavailable."
+            });
+        }
+
         const { name, email, subject, message } = validation.value;
 
-        await sendBrandedEmail({
+        const emailOptions = {
             to: process.env.EMAIL_USER,
             replyTo: email,
             subject: `CodeFolio support: ${subject}`,
@@ -139,18 +162,20 @@ const sendPlatformContactMessage = async (req, res) => {
                 { label: "Message", value: message }
             ],
             note: "Reply directly to this email to respond to the visitor."
-        });
+        };
 
-        return res.status(200).json({
+        sendEmailInBackground(emailOptions, "Platform Contact Email");
+
+        return res.status(202).json({
             success: true,
-            message: "Your message has been sent successfully"
+            message: "Your message has been received. Email notification is being processed."
         });
     } catch (error) {
         console.error("Platform Contact Email Error:", error.message);
 
         return res.status(500).json({
             success: false,
-            message: "Unable to send message. Please try again later."
+            message: "Unable to process your message. Please try again later."
         });
     }
 };
