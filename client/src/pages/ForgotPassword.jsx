@@ -50,7 +50,21 @@ function ForgotPassword() {
                 }
             );
 
-            const data = await response.json();
+            const contentType = response.headers.get("content-type") || "";
+
+            let data;
+
+            if (contentType.includes("application/json")) {
+                data = await response.json();
+            } else {
+                const responseText = await response.text();
+
+                console.error("Non-JSON API response:", responseText);
+
+                throw new Error(
+                    `Server returned an unexpected response (HTTP ${response.status}). Please check the API route.`
+                );
+            }
 
             if (!response.ok) {
                 throw new Error(data.message || "Something went wrong");
