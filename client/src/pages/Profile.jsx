@@ -1,3 +1,4 @@
+
 import { API_ORIGIN } from "../config/api";
 import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
@@ -50,7 +51,6 @@ function Profile() {
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
-    // Fetch existing profile
     useEffect(() => {
         const fetchProfile = async () => {
             try {
@@ -94,7 +94,6 @@ function Profile() {
         fetchProfile();
     }, []);
 
-    // Handle normal input changes
     const handleChange = (e) => {
         const { name, value } = e.target;
 
@@ -104,7 +103,6 @@ function Profile() {
         }));
     };
 
-    // Handle social link changes
     const handleSocialChange = (e) => {
         const { name, value } = e.target;
 
@@ -117,7 +115,6 @@ function Profile() {
         }));
     };
 
-    // Add skill
     const addSkill = () => {
         const skill = skillInput.trim();
 
@@ -141,7 +138,6 @@ function Profile() {
         setError("");
     };
 
-    // Remove skill
     const removeSkill = (skillToRemove) => {
         setFormData((prev) => ({
             ...prev,
@@ -151,7 +147,6 @@ function Profile() {
         }));
     };
 
-    // Save profile
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -189,20 +184,20 @@ function Profile() {
     };
 
     return (
-        <div className={`min-h-screen flex transition-colors ${colors.page}`}>
+        <div className={`min-h-screen w-full min-w-0 flex flex-col md:flex-row transition-colors ${colors.page}`}>
             <Sidebar />
 
-            <main className="flex-1 min-w-0">
+            <main className="flex-1 min-w-0 w-full">
                 <Header />
 
-                <div className="p-8 max-w-5xl">
+                <div className="w-full max-w-5xl mx-auto p-4 sm:p-5 md:p-6 lg:p-8">
 
-                    <div className="mb-8">
-                        <h1 className={`text-3xl font-bold ${colors.text}`}>
+                    <div className="mb-6 sm:mb-8">
+                        <h1 className={`text-2xl sm:text-3xl font-bold ${colors.text}`}>
                             My Profile
                         </h1>
 
-                        <p className={`${colors.muted} mt-2`}>
+                        <p className={`${colors.muted} mt-2 text-sm sm:text-base`}>
                             Manage your professional information.
                         </p>
                     </div>
@@ -212,11 +207,10 @@ function Profile() {
                             Loading profile...
                         </p>
                     ) : (
-                        <form onSubmit={handleSubmit} className="space-y-8">
+                        <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6 md:space-y-8">
 
-                            {/* About Section */}
-                            <section className={`border p-6 ${colors.card}`}>
-                                <h2 className={`text-xl font-semibold mb-5 ${colors.text}`}>
+                            <section className={`border p-4 sm:p-5 md:p-6 min-w-0 ${colors.card}`}>
+                                <h2 className={`text-lg sm:text-xl font-semibold mb-5 ${colors.text}`}>
                                     About Me
                                 </h2>
 
@@ -230,22 +224,19 @@ function Profile() {
                                     onChange={handleChange}
                                     rows="5"
                                     placeholder="Write something about yourself..."
-                                    className={`w-full border p-3 outline-none resize-none ${colors.input}`}
+                                    className={`w-full min-w-0 border p-3 outline-none resize-y ${colors.input}`}
                                 />
                             </section>
 
-                            {/* Skills Section */}
-                            <section className={`border p-6 ${colors.card}`}>
-                                <h2 className={`text-xl font-semibold mb-5 ${colors.text}`}>
+                            <section className={`border p-4 sm:p-5 md:p-6 min-w-0 ${colors.card}`}>
+                                <h2 className={`text-lg sm:text-xl font-semibold mb-5 ${colors.text}`}>
                                     Skills
                                 </h2>
 
-                                <div className="flex gap-3">
+                                <div className="flex flex-col sm:flex-row gap-3">
                                     <input
                                         value={skillInput}
-                                        onChange={(e) =>
-                                            setSkillInput(e.target.value)
-                                        }
+                                        onChange={(e) => setSkillInput(e.target.value)}
                                         onKeyDown={(e) => {
                                             if (e.key === "Enter") {
                                                 e.preventDefault();
@@ -253,13 +244,13 @@ function Profile() {
                                             }
                                         }}
                                         placeholder="Enter a skill"
-                                        className={`flex-1 min-w-0 border p-3 outline-none ${colors.input}`}
+                                        className={`w-full min-w-0 flex-1 border p-3 outline-none ${colors.input}`}
                                     />
 
                                     <button
                                         type="button"
                                         onClick={addSkill}
-                                        className={`px-5 font-semibold ${colors.addButton}`}
+                                        className={`w-full sm:w-auto px-5 py-3 font-semibold shrink-0 ${colors.addButton}`}
                                     >
                                         Add
                                     </button>
@@ -271,7 +262,7 @@ function Profile() {
                                             key={skill}
                                             type="button"
                                             onClick={() => removeSkill(skill)}
-                                            className={`border px-3 py-2 text-sm hover:bg-red-500/20 hover:border-red-500 ${colors.skill}`}
+                                            className={`max-w-full break-words border px-3 py-2 text-sm hover:bg-red-500/20 hover:border-red-500 ${colors.skill}`}
                                             title="Remove skill"
                                         >
                                             {skill} ×
@@ -280,15 +271,14 @@ function Profile() {
                                 </div>
                             </section>
 
-                            {/* Social Links */}
-                            <section className={`border p-6 ${colors.card}`}>
-                                <h2 className={`text-xl font-semibold mb-5 ${colors.text}`}>
+                            <section className={`border p-4 sm:p-5 md:p-6 min-w-0 ${colors.card}`}>
+                                <h2 className={`text-lg sm:text-xl font-semibold mb-5 ${colors.text}`}>
                                     Social Links
                                 </h2>
 
                                 {Object.entries(formData.socialLinks).map(
                                     ([key, value]) => (
-                                        <div key={key} className="mb-5">
+                                        <div key={key} className="mb-5 last:mb-0 min-w-0">
                                             <label className={`block text-sm mb-2 capitalize ${colors.label}`}>
                                                 {key}
                                             </label>
@@ -299,16 +289,15 @@ function Profile() {
                                                 value={value}
                                                 onChange={handleSocialChange}
                                                 placeholder={`https://${key}.com/yourprofile`}
-                                                className={`w-full border p-3 outline-none ${colors.input}`}
+                                                className={`w-full min-w-0 border p-3 outline-none ${colors.input}`}
                                             />
                                         </div>
                                     )
                                 )}
                             </section>
 
-                            {/* Resume */}
-                            <section className={`border p-6 ${colors.card}`}>
-                                <h2 className={`text-xl font-semibold mb-5 ${colors.text}`}>
+                            <section className={`border p-4 sm:p-5 md:p-6 min-w-0 ${colors.card}`}>
+                                <h2 className={`text-lg sm:text-xl font-semibold mb-5 ${colors.text}`}>
                                     Resume
                                 </h2>
 
@@ -322,22 +311,26 @@ function Profile() {
                                     value={formData.resumeUrl}
                                     onChange={handleChange}
                                     placeholder="https://example.com/resume.pdf"
-                                    className={`w-full border p-3 outline-none ${colors.input}`}
+                                    className={`w-full min-w-0 border p-3 outline-none ${colors.input}`}
                                 />
                             </section>
 
                             {message && (
-                                <p className="text-green-500">{message}</p>
+                                <p className="text-green-500 text-sm sm:text-base break-words">
+                                    {message}
+                                </p>
                             )}
 
                             {error && (
-                                <p className="text-red-500">{error}</p>
+                                <p className="text-red-500 text-sm sm:text-base break-words">
+                                    {error}
+                                </p>
                             )}
 
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className={`px-6 py-3 flex items-center gap-2 font-semibold disabled:opacity-50 ${colors.saveButton}`}
+                                className={`w-full sm:w-auto px-6 py-3 flex justify-center items-center gap-2 font-semibold disabled:opacity-50 ${colors.saveButton}`}
                             >
                                 <Save size={18} />
                                 {saving ? "Saving..." : "Save Profile"}

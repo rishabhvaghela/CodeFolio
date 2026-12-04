@@ -8,7 +8,6 @@ import {
     UserRound,
     ExternalLink,
     FileText,
-    Upload
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import Sidebar from "../components/Sidebar.jsx";
@@ -29,8 +28,8 @@ const EMPTY_PROFILE = {
         github: "",
         linkedin: "",
         twitter: "",
-        website: ""
-    }
+        website: "",
+    },
 };
 
 const CATEGORIES = ["Frontend", "Backend", "DevOps", "Other"];
@@ -58,7 +57,7 @@ export default function PortfolioProfile() {
         ? "border-white/10 bg-[#111]"
         : "border-gray-200 bg-white";
 
-    const field = `w-full border p-3 outline-none ${
+    const field = `w-full min-w-0 border p-3 outline-none ${
         dark
             ? "border-white/10 bg-[#080808] text-white placeholder:text-gray-600 focus:border-white"
             : "border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:border-gray-900"
@@ -93,17 +92,17 @@ export default function PortfolioProfile() {
     const loadData = async () => {
         try {
             const headers = {
-                Authorization: `Bearer ${token}`
+                Authorization: `Bearer ${token}`,
             };
 
             const [profileRes, skillsRes] = await Promise.all([
                 fetch(`${API}/users/portfolio-profile`, { headers }),
-                fetch(`${API}/skills`, { headers })
+                fetch(`${API}/skills`, { headers }),
             ]);
 
             const [profileData, skillsData] = await Promise.all([
                 profileRes.json(),
-                skillsRes.json()
+                skillsRes.json(),
             ]);
 
             if (!profileRes.ok) {
@@ -125,12 +124,11 @@ export default function PortfolioProfile() {
                 ...(profileData.profile || {}),
                 socialLinks: {
                     ...EMPTY_PROFILE.socialLinks,
-                    ...(profileData.profile?.socialLinks || {})
-                }
+                    ...(profileData.profile?.socialLinks || {}),
+                },
             });
 
             setSkillGroups(skillsData.skills || []);
-
         } catch (err) {
             setError(err.message);
         } finally {
@@ -146,7 +144,7 @@ export default function PortfolioProfile() {
     const change = (e) => {
         setProfile((prev) => ({
             ...prev,
-            [e.target.name]: e.target.value
+            [e.target.name]: e.target.value,
         }));
     };
 
@@ -156,8 +154,8 @@ export default function PortfolioProfile() {
             ...prev,
             socialLinks: {
                 ...prev.socialLinks,
-                [e.target.name]: e.target.value
-            }
+                [e.target.name]: e.target.value,
+            },
         }));
     };
 
@@ -173,7 +171,7 @@ export default function PortfolioProfile() {
         const allowedTypes = [
             "image/jpeg",
             "image/png",
-            "image/webp"
+            "image/webp",
         ];
 
         if (!allowedTypes.includes(file.type)) {
@@ -201,9 +199,9 @@ export default function PortfolioProfile() {
                 {
                     method: "POST",
                     headers: {
-                        Authorization: `Bearer ${token}`
+                        Authorization: `Bearer ${token}`,
                     },
-                    body: formData
+                    body: formData,
                 }
             );
 
@@ -217,13 +215,12 @@ export default function PortfolioProfile() {
 
             setProfile((prev) => ({
                 ...prev,
-                profileImage: data.profileImage
+                profileImage: data.profileImage,
             }));
 
             setNotice(
                 "Profile photo uploaded successfully."
             );
-
         } catch (err) {
             setError(err.message);
         } finally {
@@ -267,9 +264,9 @@ export default function PortfolioProfile() {
                 {
                     method: "POST",
                     headers: {
-                        Authorization: `Bearer ${token}`
+                        Authorization: `Bearer ${token}`,
                     },
-                    body: formData
+                    body: formData,
                 }
             );
 
@@ -283,11 +280,10 @@ export default function PortfolioProfile() {
 
             setProfile((prev) => ({
                 ...prev,
-                resumeUrl: data.resumeUrl
+                resumeUrl: data.resumeUrl,
             }));
 
             setNotice("Resume uploaded successfully.");
-
         } catch (err) {
             setError(err.message);
         } finally {
@@ -311,9 +307,9 @@ export default function PortfolioProfile() {
                     method: "PUT",
                     headers: {
                         "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`
+                        Authorization: `Bearer ${token}`,
                     },
-                    body: JSON.stringify(profile)
+                    body: JSON.stringify(profile),
                 }
             );
 
@@ -331,14 +327,13 @@ export default function PortfolioProfile() {
                 ...data.profile,
                 socialLinks: {
                     ...EMPTY_PROFILE.socialLinks,
-                    ...data.profile.socialLinks
-                }
+                    ...data.profile.socialLinks,
+                },
             });
 
             setNotice(
                 "Portfolio profile saved successfully."
             );
-
         } catch (err) {
             setError(err.message);
         } finally {
@@ -363,8 +358,8 @@ export default function PortfolioProfile() {
             const nextSkills = [
                 ...new Set([
                     ...(existing?.skills || []),
-                    value
-                ])
+                    value,
+                ]),
             ];
 
             const response = await fetch(
@@ -375,12 +370,12 @@ export default function PortfolioProfile() {
                     method: existing ? "PUT" : "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`
+                        Authorization: `Bearer ${token}`,
                     },
                     body: JSON.stringify({
                         category,
-                        skills: nextSkills
-                    })
+                        skills: nextSkills,
+                    }),
                 }
             );
 
@@ -403,7 +398,6 @@ export default function PortfolioProfile() {
             );
 
             setSkillInput("");
-
         } catch (err) {
             setError(err.message);
         }
@@ -425,11 +419,11 @@ export default function PortfolioProfile() {
                         method: "PUT",
                         headers: {
                             "Content-Type": "application/json",
-                            Authorization: `Bearer ${token}`
+                            Authorization: `Bearer ${token}`,
                         },
                         body: JSON.stringify({
-                            skills: nextSkills
-                        })
+                            skills: nextSkills,
+                        }),
                     }
                 );
             } else {
@@ -438,8 +432,8 @@ export default function PortfolioProfile() {
                     {
                         method: "DELETE",
                         headers: {
-                            Authorization: `Bearer ${token}`
-                        }
+                            Authorization: `Bearer ${token}`,
+                        },
                     }
                 );
             }
@@ -463,7 +457,6 @@ export default function PortfolioProfile() {
                         (g) => g._id !== group._id
                     )
             );
-
         } catch (err) {
             setError(err.message);
         }
@@ -471,20 +464,20 @@ export default function PortfolioProfile() {
 
     return (
         <div
-            className={`flex min-h-screen transition-colors ${
+            className={`flex min-h-screen w-full min-w-0 flex-col transition-colors md:flex-row ${
                 dark ? "bg-[#080808]" : "bg-gray-50"
             }`}
         >
             <Sidebar />
 
-            <main className="min-w-0 flex-1">
+            <main className="min-w-0 w-full flex-1">
                 <Header />
 
-                <div className="mx-auto max-w-5xl p-6 md:p-8">
+                <div className="mx-auto w-full max-w-5xl min-w-0 p-4 sm:p-5 md:p-6 lg:p-8">
 
                     {/* Page heading */}
-                    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-                        <div>
+                    <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:mb-8 sm:flex-row sm:items-end">
+                        <div className="min-w-0">
                             <p
                                 className={`mb-2 text-xs uppercase tracking-[0.2em] ${
                                     dark ? "text-blue-400" : "text-blue-600"
@@ -493,12 +486,12 @@ export default function PortfolioProfile() {
                                 Public website content
                             </p>
 
-                            <h1 className={`text-3xl font-bold ${heading}`}>
+                            <h1 className={`text-2xl font-bold sm:text-3xl ${heading}`}>
                                 Portfolio Profile
                             </h1>
 
                             <p
-                                className={`mt-2 ${
+                                className={`mt-2 text-sm break-words sm:text-base ${
                                     dark ? "text-gray-500" : "text-gray-600"
                                 }`}
                             >
@@ -509,7 +502,7 @@ export default function PortfolioProfile() {
 
                         <Link
                             to="/profile"
-                            className={`text-sm underline ${
+                            className={`text-sm underline shrink-0 ${
                                 dark ? "text-gray-300" : "text-gray-700"
                             }`}
                         >
@@ -519,14 +512,14 @@ export default function PortfolioProfile() {
 
                     {/* Success message */}
                     {notice && (
-                        <p className="mb-5 border border-green-500/30 bg-green-500/10 p-3 text-sm text-green-500">
+                        <p className="mb-5 break-words border border-green-500/30 bg-green-500/10 p-3 text-sm text-green-500">
                             {notice}
                         </p>
                     )}
 
                     {/* Error message */}
                     {error && (
-                        <p className="mb-5 border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500">
+                        <p className="mb-5 break-words border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500">
                             {error}
                         </p>
                     )}
@@ -545,11 +538,11 @@ export default function PortfolioProfile() {
                         <>
                             <form
                                 onSubmit={saveProfile}
-                                className="space-y-6"
+                                className="min-w-0 space-y-5 sm:space-y-6"
                             >
 
                                 {/* Basic Information */}
-                                <section className={`border p-6 ${panel}`}>
+                                <section className={`min-w-0 border p-4 sm:p-5 md:p-6 ${panel}`}>
                                     <div className="mb-5 flex items-center gap-3">
                                         <UserRound
                                             className={
@@ -559,14 +552,14 @@ export default function PortfolioProfile() {
                                             }
                                         />
 
-                                        <h2 className={`text-xl font-semibold ${heading}`}>
+                                        <h2 className={`text-lg font-semibold sm:text-xl ${heading}`}>
                                             Basic Information
                                         </h2>
                                     </div>
 
-                                    <div className="grid gap-5 md:grid-cols-2">
+                                    <div className="grid min-w-0 gap-5 md:grid-cols-2">
 
-                                        <div>
+                                        <div className="min-w-0">
                                             <label className={label}>
                                                 Full Name
                                             </label>
@@ -580,7 +573,7 @@ export default function PortfolioProfile() {
                                             />
                                         </div>
 
-                                        <div>
+                                        <div className="min-w-0">
                                             <label className={label}>
                                                 Professional Title
                                             </label>
@@ -595,12 +588,12 @@ export default function PortfolioProfile() {
                                         </div>
 
                                         {/* Profile Photo Upload */}
-                                        <div className="md:col-span-2">
+                                        <div className="min-w-0 md:col-span-2">
                                             <label className={label}>
                                                 Profile Photo
                                             </label>
 
-                                            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                                            <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
 
                                                 <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden border border-white/10 bg-black">
                                                     {profile.profileImage ? (
@@ -629,20 +622,14 @@ export default function PortfolioProfile() {
                                                         accept="image/jpeg,image/png,image/webp"
                                                         onChange={uploadProfileImage}
                                                         disabled={uploading}
-                                                        className={`w-full border p-3 text-sm ${
+                                                        className={`w-full min-w-0 border p-3 text-sm ${
                                                             dark
                                                                 ? "border-white/10 bg-[#080808] text-gray-300"
                                                                 : "border-gray-300 bg-white text-gray-700"
                                                         }`}
                                                     />
 
-                                                    <p
-                                                        className={`mt-2 text-xs ${
-                                                            dark
-                                                                ? "text-gray-500"
-                                                                : "text-gray-500"
-                                                        }`}
-                                                    >
+                                                    <p className="mt-2 text-xs text-gray-500">
                                                         JPG, PNG or WebP.
                                                         Maximum size: 2 MB.
                                                     </p>
@@ -655,7 +642,7 @@ export default function PortfolioProfile() {
                                                 </div>
                                             </div>
 
-                                            <div className="mt-4">
+                                            <div className="mt-4 min-w-0">
                                                 <label className={label}>
                                                     Or use an existing image URL
                                                 </label>
@@ -677,7 +664,7 @@ export default function PortfolioProfile() {
                                             </div>
                                         </div>
 
-                                        <div>
+                                        <div className="min-w-0">
                                             <label className={label}>
                                                 Location
                                             </label>
@@ -691,7 +678,7 @@ export default function PortfolioProfile() {
                                             />
                                         </div>
 
-                                        <div>
+                                        <div className="min-w-0">
                                             <label className={label}>
                                                 Professional Contact Email
                                             </label>
@@ -708,7 +695,7 @@ export default function PortfolioProfile() {
                                     </div>
 
                                     {/* Resume Upload */}
-                                    <div className="mt-6 border-t border-white/10 pt-6">
+                                    <div className="mt-6 min-w-0 border-t border-white/10 pt-6">
                                         <div className="mb-4 flex items-center gap-3">
                                             <FileText
                                                 size={20}
@@ -719,13 +706,13 @@ export default function PortfolioProfile() {
                                                 }
                                             />
 
-                                            <h3 className={`text-lg font-semibold ${heading}`}>
+                                            <h3 className={`text-base font-semibold sm:text-lg ${heading}`}>
                                                 Resume / CV
                                             </h3>
                                         </div>
 
-                                        <div className="space-y-4">
-                                            <div>
+                                        <div className="min-w-0 space-y-4">
+                                            <div className="min-w-0">
                                                 <label className={label}>
                                                     Upload your resume (PDF)
                                                 </label>
@@ -735,20 +722,14 @@ export default function PortfolioProfile() {
                                                     accept=".pdf,application/pdf"
                                                     onChange={uploadResume}
                                                     disabled={uploadingResume}
-                                                    className={`w-full border p-3 text-sm ${
+                                                    className={`w-full min-w-0 border p-3 text-sm ${
                                                         dark
                                                             ? "border-white/10 bg-[#080808] text-gray-300"
                                                             : "border-gray-300 bg-white text-gray-700"
                                                     }`}
                                                 />
 
-                                                <p
-                                                    className={`mt-2 text-xs ${
-                                                        dark
-                                                            ? "text-gray-500"
-                                                            : "text-gray-500"
-                                                    }`}
-                                                >
+                                                <p className="mt-2 text-xs text-gray-500">
                                                     PDF format only. Maximum size: 5 MB.
                                                 </p>
 
@@ -760,11 +741,13 @@ export default function PortfolioProfile() {
                                             </div>
 
                                             {profile.resumeUrl && (
-                                                <div className={`flex flex-wrap items-center justify-between gap-3 border p-4 ${
-                                                    dark
-                                                        ? "border-white/10 bg-[#080808]"
-                                                        : "border-gray-200 bg-gray-50"
-                                                }`}>
+                                                <div
+                                                    className={`flex min-w-0 flex-col items-start justify-between gap-3 border p-4 sm:flex-row sm:items-center ${
+                                                        dark
+                                                            ? "border-white/10 bg-[#080808]"
+                                                            : "border-gray-200 bg-gray-50"
+                                                    }`}
+                                                >
                                                     <div className="flex min-w-0 items-center gap-3">
                                                         <FileText
                                                             size={24}
@@ -776,11 +759,7 @@ export default function PortfolioProfile() {
                                                                 Resume available
                                                             </p>
 
-                                                            <p className={`text-xs ${
-                                                                dark
-                                                                    ? "text-gray-500"
-                                                                    : "text-gray-500"
-                                                            }`}>
+                                                            <p className="text-xs text-gray-500">
                                                                 {isUploadedResume
                                                                     ? "Uploaded PDF resume"
                                                                     : "External resume link"}
@@ -792,7 +771,7 @@ export default function PortfolioProfile() {
                                                         href={getFileUrl(profile.resumeUrl)}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="flex items-center gap-2 text-sm text-blue-500 underline"
+                                                        className="flex shrink-0 items-center gap-2 text-sm text-blue-500 underline"
                                                     >
                                                         View Resume
                                                         <ExternalLink size={15} />
@@ -800,7 +779,7 @@ export default function PortfolioProfile() {
                                                 </div>
                                             )}
 
-                                            <div>
+                                            <div className="min-w-0">
                                                 <label className={label}>
                                                     Or use an existing resume URL
                                                 </label>
@@ -821,7 +800,7 @@ export default function PortfolioProfile() {
                                         </div>
                                     </div>
 
-                                    <div className="mt-5">
+                                    <div className="mt-5 min-w-0">
                                         <label className={label}>
                                             About Me
                                         </label>
@@ -838,15 +817,15 @@ export default function PortfolioProfile() {
                                 </section>
 
                                 {/* Social Links */}
-                                <section className={`border p-6 ${panel}`}>
-                                    <h2 className={`mb-5 text-xl font-semibold ${heading}`}>
+                                <section className={`min-w-0 border p-4 sm:p-5 md:p-6 ${panel}`}>
+                                    <h2 className={`mb-5 text-lg font-semibold sm:text-xl ${heading}`}>
                                         Social Links
                                     </h2>
 
-                                    <div className="grid gap-5 md:grid-cols-2">
+                                    <div className="grid min-w-0 gap-5 md:grid-cols-2">
                                         {Object.entries(profile.socialLinks).map(
                                             ([key, value]) => (
-                                                <div key={key}>
+                                                <div key={key} className="min-w-0">
                                                     <label className={label}>
                                                         {key[0].toUpperCase() +
                                                             key.slice(1)} URL
@@ -867,7 +846,7 @@ export default function PortfolioProfile() {
                                 </section>
 
                                 {/* Save Profile */}
-                                <div className="flex justify-end">
+                                <div className="flex justify-stretch sm:justify-end">
                                     <button
                                         type="submit"
                                         disabled={
@@ -875,7 +854,7 @@ export default function PortfolioProfile() {
                                             uploading ||
                                             uploadingResume
                                         }
-                                        className={`flex items-center gap-2 px-6 py-3 font-medium disabled:opacity-50 ${
+                                        className={`flex w-full items-center justify-center gap-2 px-6 py-3 font-medium disabled:opacity-50 sm:w-auto ${
                                             dark
                                                 ? "bg-white text-black"
                                                 : "bg-gray-900 text-white"
@@ -891,8 +870,8 @@ export default function PortfolioProfile() {
                             </form>
 
                             {/* Technical Skills */}
-                            <section className={`mt-6 border p-6 ${panel}`}>
-                                <h2 className={`text-xl font-semibold ${heading}`}>
+                            <section className={`mt-6 min-w-0 border p-4 sm:p-5 md:p-6 ${panel}`}>
+                                <h2 className={`text-lg font-semibold sm:text-xl ${heading}`}>
                                     Technical Skills
                                 </h2>
 
@@ -905,16 +884,16 @@ export default function PortfolioProfile() {
                                     on your public portfolio.
                                 </p>
 
-                                <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                                <div className="mt-5 flex min-w-0 flex-col gap-3 sm:flex-row">
                                     <select
-                                        className={field + " sm:max-w-48"}
+                                        className={`${field} sm:max-w-48`}
                                         value={category}
                                         onChange={(e) =>
                                             setCategory(e.target.value)
                                         }
                                     >
                                         {CATEGORIES.map((item) => (
-                                            <option key={item}>
+                                            <option key={item} value={item}>
                                                 {item}
                                             </option>
                                         ))}
@@ -938,7 +917,7 @@ export default function PortfolioProfile() {
                                     <button
                                         type="button"
                                         onClick={addSkill}
-                                        className={`flex items-center justify-center gap-2 px-5 py-3 ${
+                                        className={`flex w-full shrink-0 items-center justify-center gap-2 px-5 py-3 sm:w-auto ${
                                             dark
                                                 ? "bg-white text-black"
                                                 : "bg-gray-900 text-white"
@@ -956,7 +935,7 @@ export default function PortfolioProfile() {
                                         );
 
                                         return (
-                                            <div key={cat}>
+                                            <div key={cat} className="min-w-0">
                                                 <h3 className={`mb-3 font-semibold ${heading}`}>
                                                     {cat}
                                                 </h3>
@@ -966,13 +945,15 @@ export default function PortfolioProfile() {
                                                         (skill) => (
                                                             <span
                                                                 key={skill}
-                                                                className={`inline-flex items-center gap-2 border px-3 py-2 text-sm ${
+                                                                className={`inline-flex max-w-full items-center gap-2 break-words border px-3 py-2 text-sm ${
                                                                     dark
                                                                         ? "border-white/15 text-gray-200"
                                                                         : "border-gray-300 text-gray-800"
                                                                 }`}
                                                             >
-                                                                {skill}
+                                                                <span className="break-all">
+                                                                    {skill}
+                                                                </span>
 
                                                                 <button
                                                                     type="button"
@@ -983,7 +964,7 @@ export default function PortfolioProfile() {
                                                                             skill
                                                                         )
                                                                     }
-                                                                    className="text-red-500"
+                                                                    className="shrink-0 text-red-500"
                                                                 >
                                                                     <Trash2 size={14} />
                                                                 </button>
@@ -1011,16 +992,18 @@ export default function PortfolioProfile() {
 
                             {/* Public Portfolio Information */}
                             <div
-                                className={`mt-6 flex items-center gap-2 text-sm ${
+                                className={`mt-6 flex min-w-0 items-start gap-2 break-words text-sm ${
                                     dark
                                         ? "text-gray-500"
                                         : "text-gray-600"
                                 }`}
                             >
-                                <ExternalLink size={15} />
+                                <ExternalLink size={15} className="mt-0.5 shrink-0" />
 
-                                Your public portfolio uses this profile
-                                with your selected template.
+                                <span>
+                                    Your public portfolio uses this profile
+                                    with your selected template.
+                                </span>
                             </div>
                         </>
                     )}

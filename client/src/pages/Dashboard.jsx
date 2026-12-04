@@ -1,3 +1,4 @@
+
 import { API_ORIGIN } from "../config/api";
 import { useEffect, useState } from "react";
 
@@ -139,7 +140,6 @@ function Dashboard() {
                         setPortfolioPublished(false);
                     }
                 }
-
             } catch (err) {
                 setError(err.message);
             } finally {
@@ -150,7 +150,6 @@ function Dashboard() {
         fetchDashboardData();
     }, []);
 
-    // Count individual skills across all categories.
     const totalSkills = skills.reduce((total, category) => {
         if (Array.isArray(category.skills)) {
             return total + category.skills.length;
@@ -159,7 +158,6 @@ function Dashboard() {
         return total;
     }, 0);
 
-    // Calculate profile completion.
     const calculateProfileCompletion = () => {
         if (!profile) return 0;
 
@@ -178,7 +176,6 @@ function Dashboard() {
 
     const profileCompletion = calculateProfileCompletion();
 
-    // Copy public portfolio URL.
     const handleCopyUrl = async () => {
         try {
             await navigator.clipboard.writeText(portfolioUrl);
@@ -187,28 +184,28 @@ function Dashboard() {
             setTimeout(() => {
                 setCopied(false);
             }, 2000);
-        } catch (err) {
+        } catch {
             setError("Unable to copy portfolio URL.");
         }
     };
 
     return (
-        <div className={`min-h-screen flex ${colors.page} ${colors.text}`}>
+        <div className={`min-h-screen w-full flex flex-col md:flex-row ${colors.page} ${colors.text}`}>
             <Sidebar />
 
-            <main className="flex-1 min-w-0">
+            <main className="flex-1 min-w-0 w-full">
                 <Header />
 
-                <div className="p-8">
+                <div className="w-full max-w-7xl mx-auto p-4 sm:p-5 md:p-6 lg:p-8">
 
                     {/* Welcome Section */}
-                    <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-8">
-                        <div>
-                            <h1 className="text-3xl font-bold">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 sm:mb-8">
+                        <div className="min-w-0">
+                            <h1 className="text-2xl sm:text-3xl font-bold">
                                 Welcome back!
                             </h1>
 
-                            <p className={`${colors.muted} mt-2`}>
+                            <p className={`${colors.muted} mt-2 text-sm sm:text-base`}>
                                 Here's an overview of your portfolio.
                             </p>
                         </div>
@@ -216,7 +213,7 @@ function Dashboard() {
                         <button
                             type="button"
                             onClick={() => navigate("/projects")}
-                            className={`${colors.primaryButton} px-5 py-3 flex items-center gap-2 font-semibold transition`}
+                            className={`${colors.primaryButton} w-full sm:w-auto justify-center px-5 py-3 flex items-center gap-2 font-semibold transition`}
                         >
                             <Plus size={18} />
                             Add Project
@@ -225,13 +222,13 @@ function Dashboard() {
 
                     {/* Error Message */}
                     {error && (
-                        <div className="border border-red-500/30 bg-red-500/10 text-red-500 p-4 mb-6">
+                        <div className="border border-red-500/30 bg-red-500/10 text-red-500 p-3 sm:p-4 mb-6 break-words">
                             {error}
                         </div>
                     )}
 
                     {/* Statistics */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                         <StatCard
                             title="Total Projects"
                             value={loading ? "..." : String(projects.length).padStart(2, "0")}
@@ -252,12 +249,11 @@ function Dashboard() {
                     </div>
 
                     {/* Public Portfolio Section */}
-                    <div className={`mt-8 border p-6 ${colors.card}`}>
-
-                        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-                            <div>
-                                <h2 className="text-xl font-semibold flex items-center gap-2">
-                                    <Globe size={20} className="text-blue-500" />
+                    <div className={`mt-6 sm:mt-8 border p-4 sm:p-6 ${colors.card}`}>
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+                            <div className="min-w-0">
+                                <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2">
+                                    <Globe size={20} className="text-blue-500 shrink-0" />
                                     Your Portfolio
                                 </h2>
 
@@ -267,7 +263,7 @@ function Dashboard() {
                             </div>
 
                             <span
-                                className={`text-sm px-4 py-2 border w-fit ${
+                                className={`text-sm px-4 py-2 border w-fit shrink-0 ${
                                     loading
                                         ? isDark
                                             ? "border-white/10 text-gray-400"
@@ -285,15 +281,13 @@ function Dashboard() {
                             </span>
                         </div>
 
-                        <div className={`mt-6 border p-5 ${colors.inner}`}>
-
+                        <div className={`mt-5 sm:mt-6 border p-3 sm:p-5 ${colors.inner}`}>
                             <p className={`${colors.secondary} text-sm`}>
                                 Your public portfolio URL
                             </p>
 
-                            <div className="flex flex-col md:flex-row gap-3 mt-3">
-
-                                <div className={`flex-1 border p-4 text-blue-500 break-all ${colors.inner}`}>
+                            <div className="flex flex-col lg:flex-row gap-3 mt-3">
+                                <div className={`min-w-0 flex-1 border p-3 sm:p-4 text-blue-500 break-all text-sm ${colors.inner}`}>
                                     {loading
                                         ? "Loading portfolio URL..."
                                         : portfolioUrl || "Username unavailable"}
@@ -303,7 +297,7 @@ function Dashboard() {
                                     type="button"
                                     onClick={handleCopyUrl}
                                     disabled={!portfolioUrl || loading}
-                                    className={`${colors.outlineButton} border px-5 py-3 flex items-center justify-center gap-2 transition disabled:opacity-40`}
+                                    className={`${colors.outlineButton} border w-full lg:w-auto px-5 py-3 flex items-center justify-center gap-2 transition disabled:opacity-40`}
                                 >
                                     {copied ? (
                                         <>
@@ -317,16 +311,14 @@ function Dashboard() {
                                         </>
                                     )}
                                 </button>
-
                             </div>
 
-                            <div className="flex flex-wrap gap-3 mt-5">
-
+                            <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-5">
                                 <button
                                     type="button"
                                     onClick={() => window.open(portfolioUrl, "_blank")}
                                     disabled={!portfolioUrl || loading}
-                                    className={`${colors.primaryButton} px-5 py-3 flex items-center gap-2 font-semibold transition disabled:opacity-40`}
+                                    className={`${colors.primaryButton} w-full sm:w-auto justify-center px-5 py-3 flex items-center gap-2 font-semibold transition disabled:opacity-40`}
                                 >
                                     <ExternalLink size={17} />
                                     Open Portfolio
@@ -335,29 +327,26 @@ function Dashboard() {
                                 <button
                                     type="button"
                                     onClick={() => navigate("/templates")}
-                                    className={`${colors.outlineButton} border px-5 py-3 flex items-center gap-2 transition`}
+                                    className={`${colors.outlineButton} border w-full sm:w-auto justify-center px-5 py-3 flex items-center gap-2 transition`}
                                 >
                                     <Palette size={17} />
                                     Change Template
                                 </button>
-
                             </div>
                         </div>
                     </div>
 
                     {/* Active Template Section */}
-                    <div className={`mt-6 border p-6 ${colors.card}`}>
-
+                    <div className={`mt-5 sm:mt-6 border p-4 sm:p-6 ${colors.card}`}>
                         <div className="flex items-center gap-3">
-                            <Palette className="text-purple-500" size={22} />
+                            <Palette className="text-purple-500 shrink-0" size={22} />
 
-                            <h2 className="text-xl font-semibold">
+                            <h2 className="text-lg sm:text-xl font-semibold">
                                 Active Portfolio Template
                             </h2>
                         </div>
 
                         <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-
                             <div>
                                 <p className="text-lg font-semibold capitalize">
                                     {loading
@@ -375,7 +364,6 @@ function Dashboard() {
                                     ? "Cyberpunk Design"
                                     : "Minimalist Design"}
                             </span>
-
                         </div>
                     </div>
 

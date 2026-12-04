@@ -7,27 +7,33 @@ function StatCard({ title, value, description }) {
 
     return (
         <div
-            className={`border p-6 transition-colors ${
+            className={`min-w-0 w-full border p-4 transition-colors sm:p-5 md:p-6 ${
                 isDark
                     ? "border-white/10 bg-[#111111]"
                     : "border-gray-200 bg-white"
             }`}
         >
-            <p className={`text-sm ${
-                isDark ? "text-gray-400" : "text-gray-600"
-            }`}>
+            <p
+                className={`break-words text-sm ${
+                    isDark ? "text-gray-400" : "text-gray-600"
+                }`}
+            >
                 {title}
             </p>
 
-            <h3 className={`text-3xl font-bold mt-3 ${
-                isDark ? "text-white" : "text-gray-900"
-            }`}>
+            <h3
+                className={`mt-2 break-words text-2xl font-bold sm:mt-3 sm:text-3xl ${
+                    isDark ? "text-white" : "text-gray-900"
+                }`}
+            >
                 {value}
             </h3>
 
-            <p className={`text-sm mt-2 ${
-                isDark ? "text-gray-500" : "text-gray-500"
-            }`}>
+            <p
+                className={`mt-2 break-words text-xs leading-relaxed sm:text-sm ${
+                    isDark ? "text-gray-500" : "text-gray-500"
+                }`}
+            >
                 {description}
             </p>
         </div>

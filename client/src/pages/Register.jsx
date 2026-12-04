@@ -1,3 +1,4 @@
+
 import { API_ORIGIN } from "../config/api";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -38,11 +39,15 @@ function Register() {
             : "bg-black text-white hover:bg-gray-800",
     };
 
+    const inputClass = `w-full min-w-0 border p-3 sm:p-3.5 text-sm sm:text-base outline-none transition-colors ${colors.input}`;
+
     const handleChange = (e) => {
         setFormData({
             ...formData,
             [e.target.name]: e.target.value,
         });
+
+        setError("");
     };
 
     const handleSubmit = async (e) => {
@@ -78,30 +83,39 @@ function Register() {
 
     return (
         <div
-            className={`min-h-screen ${colors.page} flex items-center justify-center px-5 py-10 transition-colors duration-300`}
+            className={`min-h-screen w-full flex items-center justify-center px-4 py-6 sm:px-6 sm:py-10 transition-colors duration-300 ${colors.page}`}
         >
-            <div className={`w-full max-w-md border ${colors.card} p-8`}>
-                <h1 className={`text-3xl font-bold ${colors.heading}`}>
-                    CodeFolio
-                </h1>
+            <div
+                className={`w-full max-w-md border p-5 sm:p-7 md:p-8 ${colors.card}`}
+            >
+                {/* Heading */}
+                <div className="mb-6 sm:mb-8">
+                    <h1 className={`text-2xl sm:text-3xl font-bold ${colors.heading}`}>
+                        CodeFolio
+                    </h1>
 
-                <p className={`${colors.text} mt-2 mb-8`}>
-                    Create your developer account.
-                </p>
+                    <p className={`${colors.text} mt-2 text-sm sm:text-base`}>
+                        Create your developer account.
+                    </p>
+                </div>
 
-                <form onSubmit={handleSubmit} className="space-y-5">
+                {/* Registration Form */}
+                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+
                     <div>
                         <label className={`block ${colors.label} mb-2 text-sm`}>
                             Full Name
                         </label>
 
                         <input
+                            type="text"
                             name="name"
                             value={formData.name}
                             onChange={handleChange}
                             required
+                            autoComplete="name"
                             placeholder="Enter your name"
-                            className={`w-full border p-3 outline-none transition-colors ${colors.input}`}
+                            className={inputClass}
                         />
                     </div>
 
@@ -111,12 +125,14 @@ function Register() {
                         </label>
 
                         <input
+                            type="text"
                             name="username"
                             value={formData.username}
                             onChange={handleChange}
                             required
+                            autoComplete="username"
                             placeholder="Choose a username"
-                            className={`w-full border p-3 outline-none transition-colors ${colors.input}`}
+                            className={inputClass}
                         />
                     </div>
 
@@ -131,8 +147,9 @@ function Register() {
                             value={formData.email}
                             onChange={handleChange}
                             required
+                            autoComplete="email"
                             placeholder="Enter your email"
-                            className={`w-full border p-3 outline-none transition-colors ${colors.input}`}
+                            className={inputClass}
                         />
                     </div>
 
@@ -148,31 +165,35 @@ function Register() {
                             onChange={handleChange}
                             required
                             minLength={6}
+                            autoComplete="new-password"
                             placeholder="Create a password"
-                            className={`w-full border p-3 outline-none transition-colors ${colors.input}`}
+                            className={inputClass}
                         />
                     </div>
 
+                    {/* Error Message */}
                     {error && (
-                        <p className="text-red-500 text-sm">
+                        <div className="border border-red-500/30 bg-red-500/10 p-3 text-red-500 text-sm break-words">
                             {error}
-                        </p>
+                        </div>
                     )}
 
+                    {/* Submit Button */}
                     <button
                         type="submit"
                         disabled={loading}
-                        className={`w-full py-3 font-semibold disabled:opacity-50 transition-colors ${colors.button}`}
+                        className={`w-full py-3 sm:py-3.5 text-sm sm:text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${colors.button}`}
                     >
                         {loading ? "Creating Account..." : "Create Account"}
                     </button>
                 </form>
 
-                <p className={`${colors.text} text-sm mt-6 text-center`}>
+                {/* Login Link */}
+                <p className={`${colors.text} text-sm mt-5 sm:mt-6 text-center leading-6`}>
                     Already have an account?{" "}
                     <Link
                         to="/login"
-                        className={`${colors.link} hover:underline`}
+                        className={`${colors.link} hover:underline font-medium`}
                     >
                         Login
                     </Link>

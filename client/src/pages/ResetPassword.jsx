@@ -1,3 +1,4 @@
+
 import { API_ORIGIN } from "../config/api";
 import { useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
@@ -71,72 +72,94 @@ function ResetPassword() {
                 throw new Error(data.message || "Password reset failed");
             }
 
-            setMessage(data.message);
+            setMessage(data.message || "Password updated successfully.");
 
             setTimeout(() => {
                 navigate("/login");
             }, 2000);
 
         } catch (err) {
-            setError(err.message);
+            setError(err.message || "Password reset failed. Please try again.");
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div
-            className={`min-h-screen ${colors.page} flex items-center justify-center px-5 transition-colors duration-300`}
+        <main
+            className={`min-h-screen min-h-[100svh] ${colors.page} flex items-center justify-center px-4 py-8 sm:px-6 sm:py-10 transition-colors duration-300`}
         >
-            <div className={`w-full max-w-md border ${colors.card} p-8`}>
-                <h1 className={`text-3xl font-bold ${colors.heading}`}>
+            <div className={`w-full max-w-md border ${colors.card} p-5 sm:p-7 md:p-8`}>
+                <h1 className={`text-2xl sm:text-3xl font-bold ${colors.heading} break-words`}>
                     New Password
                 </h1>
 
-                <p className={`${colors.text} mt-2 mb-8`}>
+                <p className={`${colors.text} mt-2 mb-6 sm:mb-8 text-sm sm:text-base leading-relaxed`}>
                     Create a new password for your CodeFolio account.
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
-                    <div>
-                        <label className={`block ${colors.label} mb-2 text-sm`}>
+                    <div className="min-w-0">
+                        <label
+                            htmlFor="new-password"
+                            className={`block ${colors.label} mb-2 text-sm`}
+                        >
                             New Password
                         </label>
 
                         <input
+                            id="new-password"
                             type="password"
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(e) => {
+                                setPassword(e.target.value);
+                                setError("");
+                            }}
                             required
                             minLength={8}
+                            autoComplete="new-password"
                             placeholder="Enter new password"
-                            className={`w-full border p-3 outline-none transition-colors ${colors.input}`}
+                            className={`w-full min-w-0 border p-3 text-base outline-none transition-colors ${colors.input}`}
                         />
                     </div>
 
-                    <div>
-                        <label className={`block ${colors.label} mb-2 text-sm`}>
+                    <div className="min-w-0">
+                        <label
+                            htmlFor="confirm-password"
+                            className={`block ${colors.label} mb-2 text-sm`}
+                        >
                             Confirm Password
                         </label>
 
                         <input
+                            id="confirm-password"
                             type="password"
                             value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            onChange={(e) => {
+                                setConfirmPassword(e.target.value);
+                                setError("");
+                            }}
                             required
+                            autoComplete="new-password"
                             placeholder="Confirm new password"
-                            className={`w-full border p-3 outline-none transition-colors ${colors.input}`}
+                            className={`w-full min-w-0 border p-3 text-base outline-none transition-colors ${colors.input}`}
                         />
                     </div>
 
                     {error && (
-                        <p className="text-red-500 text-sm">
+                        <p
+                            role="alert"
+                            className="text-red-500 text-sm break-words leading-relaxed"
+                        >
                             {error}
                         </p>
                     )}
 
                     {message && (
-                        <p className="text-green-500 text-sm">
+                        <p
+                            role="status"
+                            className="text-green-500 text-sm break-words leading-relaxed"
+                        >
                             {message}
                         </p>
                     )}
@@ -144,22 +167,22 @@ function ResetPassword() {
                     <button
                         type="submit"
                         disabled={loading || !!message}
-                        className={`w-full py-3 font-semibold disabled:opacity-50 transition-colors ${colors.button}`}
+                        className={`w-full min-h-11 py-3 px-4 font-semibold text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${colors.button}`}
                     >
                         {loading ? "Updating..." : "Reset Password"}
                     </button>
                 </form>
 
-                <p className={`${colors.text} text-sm mt-6 text-center`}>
+                <p className={`${colors.text} text-sm mt-6 text-center leading-relaxed`}>
                     <Link
                         to="/login"
-                        className={`${colors.link} hover:underline`}
+                        className={`${colors.link} hover:underline font-medium`}
                     >
                         Back to Login
                     </Link>
                 </p>
             </div>
-        </div>
+        </main>
     );
 }
 

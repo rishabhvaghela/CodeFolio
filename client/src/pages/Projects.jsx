@@ -1,3 +1,4 @@
+
 import { API_ORIGIN } from "../config/api";
 import { useEffect, useState } from "react";
 import {
@@ -7,7 +8,7 @@ import {
     GitBranch,
     ExternalLink,
     X,
-    Save
+    Save,
 } from "lucide-react";
 
 import Sidebar from "../components/Sidebar.jsx";
@@ -22,7 +23,7 @@ const emptyForm = {
     techStack: [],
     repoLink: "",
     liveLink: "",
-    screenshot: ""
+    screenshot: "",
 };
 
 function Projects() {
@@ -54,7 +55,7 @@ function Projects() {
             : "text-gray-600 hover:text-gray-900",
         tag: isDark
             ? "border-white/20 text-white"
-            : "border-gray-300 text-gray-800"
+            : "border-gray-300 text-gray-800",
     };
 
     const [projects, setProjects] = useState([]);
@@ -78,8 +79,8 @@ function Projects() {
         try {
             const response = await fetch(API_URL, {
                 headers: {
-                    Authorization: `Bearer ${getToken()}`
-                }
+                    Authorization: `Bearer ${getToken()}`,
+                },
             });
 
             const data = await response.json();
@@ -106,7 +107,7 @@ function Projects() {
 
         setFormData((prev) => ({
             ...prev,
-            [name]: value
+            [name]: value,
         }));
     };
 
@@ -127,7 +128,7 @@ function Projects() {
 
         setFormData((prev) => ({
             ...prev,
-            techStack: [...prev.techStack, tech]
+            techStack: [...prev.techStack, tech],
         }));
 
         setTechInput("");
@@ -140,7 +141,7 @@ function Projects() {
             ...prev,
             techStack: prev.techStack.filter(
                 (item) => item !== technology
-            )
+            ),
         }));
     };
 
@@ -164,13 +165,18 @@ function Projects() {
             techStack: project.techStack || [],
             repoLink: project.repoLink || "",
             liveLink: project.liveLink || "",
-            screenshot: project.screenshot || ""
+            screenshot: project.screenshot || "",
         });
 
         setTechInput("");
         setMessage("");
         setError("");
         setShowForm(true);
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+        });
     };
 
     // SAVE PROJECT
@@ -190,9 +196,9 @@ function Projects() {
                     method: editingId ? "PUT" : "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`
+                        Authorization: `Bearer ${token}`,
                     },
-                    body: JSON.stringify(formData)
+                    body: JSON.stringify(formData),
                 }
             );
 
@@ -208,7 +214,6 @@ function Projects() {
             setEditingId(null);
 
             await fetchProjects();
-
         } catch (err) {
             setError(err.message);
         } finally {
@@ -231,8 +236,8 @@ function Projects() {
             const response = await fetch(`${API_URL}/${id}`, {
                 method: "DELETE",
                 headers: {
-                    Authorization: `Bearer ${getToken()}`
-                }
+                    Authorization: `Bearer ${getToken()}`,
+                },
             });
 
             const data = await response.json();
@@ -243,36 +248,36 @@ function Projects() {
 
             setMessage(data.message);
             await fetchProjects();
-
         } catch (err) {
             setError(err.message);
         }
     };
 
     return (
-        <div className={`min-h-screen flex transition-colors ${colors.page}`}>
+        <div className={`min-h-screen w-full min-w-0 flex flex-col md:flex-row transition-colors ${colors.page}`}>
             <Sidebar />
 
-            <main className="flex-1 min-w-0">
+            <main className="flex-1 min-w-0 w-full">
                 <Header />
 
-                <div className="p-8">
+                <div className="w-full max-w-7xl mx-auto p-4 sm:p-5 md:p-6 lg:p-8">
 
                     {/* PAGE HEADER */}
-                    <div className="flex flex-wrap justify-between items-center gap-4 mb-8">
-                        <div>
-                            <h1 className={`text-3xl font-bold ${colors.text}`}>
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 sm:mb-8">
+                        <div className="min-w-0">
+                            <h1 className={`text-2xl sm:text-3xl font-bold ${colors.text}`}>
                                 My Projects
                             </h1>
 
-                            <p className={`${colors.muted} mt-2`}>
+                            <p className={`${colors.muted} mt-2 text-sm sm:text-base`}>
                                 Manage your developer projects.
                             </p>
                         </div>
 
                         <button
+                            type="button"
                             onClick={openAddForm}
-                            className={`px-5 py-3 flex items-center gap-2 font-semibold ${colors.primaryButton}`}
+                            className={`w-full sm:w-auto px-5 py-3 flex items-center justify-center gap-2 font-semibold shrink-0 ${colors.primaryButton}`}
                         >
                             <Plus size={18} />
                             Add Project
@@ -281,34 +286,39 @@ function Projects() {
 
                     {/* MESSAGES */}
                     {message && (
-                        <p className="text-green-500 mb-5">{message}</p>
+                        <p className="text-green-500 mb-5 text-sm sm:text-base break-words">
+                            {message}
+                        </p>
                     )}
 
                     {error && (
-                        <p className="text-red-500 mb-5">{error}</p>
+                        <p className="text-red-500 mb-5 text-sm sm:text-base break-words">
+                            {error}
+                        </p>
                     )}
 
                     {/* PROJECT FORM */}
                     {showForm && (
-                        <section className={`border p-6 mb-8 ${colors.card}`}>
+                        <section className={`border p-4 sm:p-5 md:p-6 mb-6 sm:mb-8 min-w-0 ${colors.card}`}>
 
-                            <div className="flex justify-between items-center mb-6">
-                                <h2 className={`text-xl font-semibold ${colors.text}`}>
+                            <div className="flex justify-between items-center gap-3 mb-6">
+                                <h2 className={`text-lg sm:text-xl font-semibold ${colors.text}`}>
                                     {editingId ? "Edit Project" : "Add New Project"}
                                 </h2>
 
                                 <button
                                     type="button"
                                     onClick={() => setShowForm(false)}
-                                    className={colors.iconButton}
+                                    className={`${colors.iconButton} shrink-0`}
+                                    aria-label="Close project form"
                                 >
                                     <X size={22} />
                                 </button>
                             </div>
 
-                            <form onSubmit={handleSubmit} className="space-y-5">
+                            <form onSubmit={handleSubmit} className="space-y-5 min-w-0">
 
-                                <div>
+                                <div className="min-w-0">
                                     <label className={`block text-sm mb-2 ${colors.label}`}>
                                         Project Title *
                                     </label>
@@ -319,11 +329,11 @@ function Projects() {
                                         onChange={handleChange}
                                         required
                                         placeholder="Enter project title"
-                                        className={`w-full border p-3 outline-none ${colors.input}`}
+                                        className={`w-full min-w-0 border p-3 outline-none ${colors.input}`}
                                     />
                                 </div>
 
-                                <div>
+                                <div className="min-w-0">
                                     <label className={`block text-sm mb-2 ${colors.label}`}>
                                         Description *
                                     </label>
@@ -335,16 +345,16 @@ function Projects() {
                                         required
                                         rows="4"
                                         placeholder="Describe your project..."
-                                        className={`w-full border p-3 outline-none resize-none ${colors.input}`}
+                                        className={`w-full min-w-0 border p-3 outline-none resize-y ${colors.input}`}
                                     />
                                 </div>
 
-                                <div>
+                                <div className="min-w-0">
                                     <label className={`block text-sm mb-2 ${colors.label}`}>
                                         Technologies Used
                                     </label>
 
-                                    <div className="flex gap-3">
+                                    <div className="flex flex-col sm:flex-row gap-3">
                                         <input
                                             value={techInput}
                                             onChange={(e) => setTechInput(e.target.value)}
@@ -355,13 +365,13 @@ function Projects() {
                                                 }
                                             }}
                                             placeholder="React, Node.js, MongoDB..."
-                                            className={`flex-1 min-w-0 border p-3 outline-none ${colors.input}`}
+                                            className={`w-full flex-1 min-w-0 border p-3 outline-none ${colors.input}`}
                                         />
 
                                         <button
                                             type="button"
                                             onClick={addTechnology}
-                                            className={`px-5 font-semibold ${colors.primaryButton}`}
+                                            className={`w-full sm:w-auto px-5 py-3 font-semibold shrink-0 ${colors.primaryButton}`}
                                         >
                                             Add
                                         </button>
@@ -373,7 +383,7 @@ function Projects() {
                                                 key={tech}
                                                 type="button"
                                                 onClick={() => removeTechnology(tech)}
-                                                className={`border px-3 py-2 text-sm hover:border-red-500 ${colors.tag}`}
+                                                className={`max-w-full break-words border px-3 py-2 text-sm hover:border-red-500 ${colors.tag}`}
                                                 title="Remove technology"
                                             >
                                                 {tech} ×
@@ -382,7 +392,7 @@ function Projects() {
                                     </div>
                                 </div>
 
-                                <div>
+                                <div className="min-w-0">
                                     <label className={`block text-sm mb-2 ${colors.label}`}>
                                         GitHub Repository URL
                                     </label>
@@ -393,11 +403,11 @@ function Projects() {
                                         value={formData.repoLink}
                                         onChange={handleChange}
                                         placeholder="https://github.com/username/project"
-                                        className={`w-full border p-3 outline-none ${colors.input}`}
+                                        className={`w-full min-w-0 border p-3 outline-none ${colors.input}`}
                                     />
                                 </div>
 
-                                <div>
+                                <div className="min-w-0">
                                     <label className={`block text-sm mb-2 ${colors.label}`}>
                                         Live Demo URL
                                     </label>
@@ -408,11 +418,11 @@ function Projects() {
                                         value={formData.liveLink}
                                         onChange={handleChange}
                                         placeholder="https://yourproject.com"
-                                        className={`w-full border p-3 outline-none ${colors.input}`}
+                                        className={`w-full min-w-0 border p-3 outline-none ${colors.input}`}
                                     />
                                 </div>
 
-                                <div>
+                                <div className="min-w-0">
                                     <label className={`block text-sm mb-2 ${colors.label}`}>
                                         Screenshot URL
                                     </label>
@@ -423,14 +433,14 @@ function Projects() {
                                         value={formData.screenshot}
                                         onChange={handleChange}
                                         placeholder="https://example.com/screenshot.png"
-                                        className={`w-full border p-3 outline-none ${colors.input}`}
+                                        className={`w-full min-w-0 border p-3 outline-none ${colors.input}`}
                                     />
                                 </div>
 
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className={`px-6 py-3 flex items-center gap-2 font-semibold disabled:opacity-50 ${colors.primaryButton}`}
+                                    className={`w-full sm:w-auto px-6 py-3 flex justify-center items-center gap-2 font-semibold disabled:opacity-50 ${colors.primaryButton}`}
                                 >
                                     <Save size={18} />
                                     {saving
@@ -448,58 +458,63 @@ function Projects() {
                     {loading ? (
                         <p className={colors.label}>Loading projects...</p>
                     ) : projects.length === 0 ? (
-                        <div className={`border p-12 text-center ${colors.card}`}>
+                        <div className={`border p-6 sm:p-10 md:p-12 text-center ${colors.card}`}>
                             <FolderKanbanFallback isDark={isDark} />
 
-                            <h2 className={`text-xl font-semibold mt-4 ${colors.text}`}>
+                            <h2 className={`text-lg sm:text-xl font-semibold mt-4 ${colors.text}`}>
                                 No Projects Yet
                             </h2>
 
-                            <p className={`${colors.muted} mt-2`}>
+                            <p className={`${colors.muted} mt-2 text-sm sm:text-base`}>
                                 Add your first project to showcase your work.
                             </p>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
                             {projects.map((project) => (
                                 <article
                                     key={project._id}
-                                    className={`border overflow-hidden ${colors.card}`}
+                                    className={`min-w-0 border overflow-hidden ${colors.card}`}
                                 >
                                     {project.screenshot && (
                                         <img
                                             src={project.screenshot}
                                             alt={project.title}
-                                            className="w-full h-48 object-cover"
+                                            loading="lazy"
+                                            className="w-full h-40 sm:h-48 object-cover"
                                         />
                                     )}
 
-                                    <div className="p-6">
-                                        <div className="flex justify-between gap-4">
-                                            <h2 className={`text-xl font-semibold ${colors.text}`}>
+                                    <div className="p-4 sm:p-5 md:p-6 min-w-0">
+                                        <div className="flex justify-between items-start gap-3">
+                                            <h2 className={`text-lg sm:text-xl font-semibold min-w-0 break-words ${colors.text}`}>
                                                 {project.title}
                                             </h2>
 
-                                            <div className="flex gap-3">
+                                            <div className="flex gap-3 shrink-0">
                                                 <button
+                                                    type="button"
                                                     onClick={() => openEditForm(project)}
                                                     className={colors.iconButton}
                                                     title="Edit project"
+                                                    aria-label="Edit project"
                                                 >
                                                     <Pencil size={18} />
                                                 </button>
 
                                                 <button
+                                                    type="button"
                                                     onClick={() => handleDelete(project._id)}
                                                     className="text-gray-400 hover:text-red-500"
                                                     title="Delete project"
+                                                    aria-label="Delete project"
                                                 >
                                                     <Trash2 size={18} />
                                                 </button>
                                             </div>
                                         </div>
 
-                                        <p className={`${colors.label} text-sm mt-3 leading-6`}>
+                                        <p className={`${colors.label} text-sm mt-3 leading-6 break-words`}>
                                             {project.description}
                                         </p>
 
@@ -507,14 +522,14 @@ function Projects() {
                                             {(project.techStack || []).map((tech) => (
                                                 <span
                                                     key={tech}
-                                                    className={`text-xs border px-3 py-1 ${colors.technology}`}
+                                                    className={`max-w-full break-words text-xs border px-3 py-1 ${colors.technology}`}
                                                 >
                                                     {tech}
                                                 </span>
                                             ))}
                                         </div>
 
-                                        <div className="flex flex-wrap gap-5 mt-6">
+                                        <div className="flex flex-wrap gap-4 sm:gap-5 mt-6">
                                             {project.repoLink && (
                                                 <a
                                                     href={project.repoLink}

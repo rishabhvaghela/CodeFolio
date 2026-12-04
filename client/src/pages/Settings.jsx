@@ -1,3 +1,4 @@
+
 import { API_ORIGIN } from "../config/api";
 import { useEffect, useState } from "react";
 import { Lock, UserRound, Save, Sun, Moon } from "lucide-react";
@@ -44,6 +45,10 @@ function Settings() {
             try {
                 const token = localStorage.getItem("codefolio_token");
 
+                if (!token) {
+                    throw new Error("Please login first.");
+                }
+
                 const response = await fetch(
                     `${API_ORIGIN}/api/templates`,
                     {
@@ -65,7 +70,7 @@ function Settings() {
                     setError(data.message || "Unable to load account information.");
                 }
             } catch (err) {
-                setError("Unable to load account information.");
+                setError(err.message || "Unable to load account information.");
             } finally {
                 setLoading(false);
             }
@@ -101,6 +106,10 @@ function Settings() {
             setSaving(true);
 
             const token = localStorage.getItem("codefolio_token");
+
+            if (!token) {
+                throw new Error("Please login first.");
+            }
 
             const response = await fetch(
                 `${API_ORIGIN}/api/auth/change-password`,
@@ -138,42 +147,48 @@ function Settings() {
         }
     };
 
-    const inputClass = `w-full border p-3 outline-none transition focus:border-blue-500 ${colors.input}`;
+    const inputClass = `w-full min-w-0 border p-3 sm:p-3.5 text-sm sm:text-base outline-none transition focus:border-blue-500 ${colors.input}`;
 
     if (loading) {
         return (
-            <div className={`p-8 ${colors.muted}`}>
+            <div className={`min-h-[50vh] w-full flex items-center justify-center p-5 ${colors.muted}`}>
                 Loading settings...
             </div>
         );
     }
 
     return (
-        <div className={`max-w-4xl p-8 ${colors.text}`}>
+        <div className={`w-full min-w-0 max-w-4xl p-4 sm:p-5 md:p-6 lg:p-8 ${colors.text}`}>
 
             {/* Page Header */}
-            <div className="mb-10">
-                <h1 className="text-2xl font-semibold">Settings</h1>
-                <p className={`mt-2 text-sm ${colors.muted}`}>
+            <div className="mb-6 sm:mb-8 md:mb-10">
+                <h1 className="text-2xl sm:text-3xl font-semibold">
+                    Settings
+                </h1>
+
+                <p className={`mt-2 text-sm sm:text-base ${colors.muted}`}>
                     Manage your account and security preferences.
                 </p>
             </div>
 
             {/* Account Information */}
-            <section className={`mb-8 border p-6 ${colors.card}`}>
+            <section className={`mb-6 sm:mb-8 border p-4 sm:p-5 md:p-6 ${colors.card}`}>
 
-                <div className="mb-6 flex items-center gap-3">
-                    <UserRound size={20} />
-                    <h2 className="text-lg font-semibold">
+                <div className="mb-5 sm:mb-6 flex items-center gap-3">
+                    <UserRound size={20} className="shrink-0" />
+
+                    <h2 className="text-base sm:text-lg font-semibold">
                         Account Information
                     </h2>
                 </div>
 
-                <div className="space-y-5">
+                <div className="space-y-4 sm:space-y-5">
+
                     <div>
                         <label className={`mb-2 block text-sm ${colors.muted}`}>
                             Full Name
                         </label>
+
                         <input
                             type="text"
                             value={user.name}
@@ -186,6 +201,7 @@ function Settings() {
                         <label className={`mb-2 block text-sm ${colors.muted}`}>
                             Username
                         </label>
+
                         <input
                             type="text"
                             value={user.username}
@@ -198,6 +214,7 @@ function Settings() {
                         <label className={`mb-2 block text-sm ${colors.muted}`}>
                             Email Address
                         </label>
+
                         <input
                             type="email"
                             value={user.email}
@@ -213,17 +230,23 @@ function Settings() {
             </section>
 
             {/* Appearance Settings */}
-            <section className={`mb-8 border p-6 ${colors.card}`}>
+            <section className={`mb-6 sm:mb-8 border p-4 sm:p-5 md:p-6 ${colors.card}`}>
 
-                <div className="mb-6 flex items-center gap-3">
-                    {isDark ? <Moon size={20} /> : <Sun size={20} />}
-                    <h2 className="text-lg font-semibold">
+                <div className="mb-5 sm:mb-6 flex items-center gap-3">
+                    {isDark ? (
+                        <Moon size={20} className="shrink-0" />
+                    ) : (
+                        <Sun size={20} className="shrink-0" />
+                    )}
+
+                    <h2 className="text-base sm:text-lg font-semibold">
                         Appearance
                     </h2>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+                    <div className="min-w-0">
                         <h3 className="text-sm font-medium">
                             Theme Preference
                         </h3>
@@ -236,7 +259,7 @@ function Settings() {
                     <button
                         type="button"
                         onClick={toggleTheme}
-                        className={`flex items-center gap-2 border px-4 py-2 transition ${colors.button}`}
+                        className={`w-full sm:w-auto shrink-0 justify-center flex items-center gap-2 border px-4 py-3 sm:py-2 transition text-sm ${colors.button}`}
                     >
                         {isDark ? (
                             <>
@@ -254,27 +277,30 @@ function Settings() {
             </section>
 
             {/* Change Password */}
-            <section className={`border p-6 ${colors.card}`}>
+            <section className={`border p-4 sm:p-5 md:p-6 ${colors.card}`}>
 
-                <div className="mb-6 flex items-center gap-3">
-                    <Lock size={20} />
-                    <h2 className="text-lg font-semibold">
+                <div className="mb-5 sm:mb-6 flex items-center gap-3">
+                    <Lock size={20} className="shrink-0" />
+
+                    <h2 className="text-base sm:text-lg font-semibold">
                         Change Password
                     </h2>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
 
                     <div>
                         <label className={`mb-2 block text-sm ${colors.muted}`}>
                             Current Password
                         </label>
+
                         <input
                             type="password"
                             name="currentPassword"
                             value={passwords.currentPassword}
                             onChange={handlePasswordChange}
                             required
+                            autoComplete="current-password"
                             className={inputClass}
                             placeholder="Enter current password"
                         />
@@ -284,6 +310,7 @@ function Settings() {
                         <label className={`mb-2 block text-sm ${colors.muted}`}>
                             New Password
                         </label>
+
                         <input
                             type="password"
                             name="newPassword"
@@ -291,6 +318,7 @@ function Settings() {
                             onChange={handlePasswordChange}
                             required
                             minLength={8}
+                            autoComplete="new-password"
                             className={inputClass}
                             placeholder="Enter new password"
                         />
@@ -300,35 +328,43 @@ function Settings() {
                         <label className={`mb-2 block text-sm ${colors.muted}`}>
                             Confirm New Password
                         </label>
+
                         <input
                             type="password"
                             name="confirmPassword"
                             value={passwords.confirmPassword}
                             onChange={handlePasswordChange}
                             required
+                            autoComplete="new-password"
                             className={inputClass}
                             placeholder="Confirm new password"
                         />
                     </div>
 
+                    {/* Messages */}
                     {error && (
-                        <p className="text-sm text-red-500">{error}</p>
+                        <div className="border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500 break-words">
+                            {error}
+                        </div>
                     )}
 
                     {message && (
-                        <p className="text-sm text-green-600">{message}</p>
+                        <div className="border border-green-500/30 bg-green-500/10 p-3 text-sm text-green-600 break-words">
+                            {message}
+                        </div>
                     )}
 
                     <button
                         type="submit"
                         disabled={saving}
-                        className={`flex items-center gap-2 px-5 py-3 font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                        className={`w-full sm:w-auto justify-center flex items-center gap-2 px-5 py-3 font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
                             isDark
                                 ? "bg-white text-black hover:bg-gray-200"
                                 : "bg-gray-900 text-white hover:bg-gray-700"
                         }`}
                     >
                         <Save size={17} />
+
                         {saving ? "Updating..." : "Update Password"}
                     </button>
 

@@ -84,9 +84,11 @@ function PublicPortfolio() {
                     <meta name="robots" content="noindex, nofollow" />
                 </Helmet>
 
-                <div className="flex min-h-screen items-center justify-center">
-                    Loading portfolio...
-                </div>
+                <main className="min-h-screen min-h-[100svh] w-full flex items-center justify-center px-4 py-8 text-center">
+                    <p className="text-sm sm:text-base break-words">
+                        Loading portfolio...
+                    </p>
+                </main>
             </>
         );
     }
@@ -104,11 +106,13 @@ function PublicPortfolio() {
                     />
                 </Helmet>
 
-                <div className="flex min-h-screen items-center justify-center">
-                    <h2 className="text-xl text-red-500">
-                        {error || "Portfolio not found"}
-                    </h2>
-                </div>
+                <main className="min-h-screen min-h-[100svh] w-full flex items-center justify-center px-4 py-8 text-center">
+                    <div className="w-full max-w-lg">
+                        <h2 className="text-lg sm:text-xl md:text-2xl text-red-500 break-words leading-relaxed">
+                            {error || "Portfolio not found"}
+                        </h2>
+                    </div>
+                </main>
             </>
         );
     }

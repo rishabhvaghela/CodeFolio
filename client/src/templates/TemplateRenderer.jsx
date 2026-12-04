@@ -10,9 +10,11 @@ const templateMap = {
 function TemplateRenderer({ portfolio }) {
     if (!portfolio || !portfolio.user) {
         return (
-            <div className="flex min-h-screen items-center justify-center">
-                Loading portfolio...
-            </div>
+            <main className="min-h-screen min-h-[100svh] w-full flex items-center justify-center px-4 py-8 text-center">
+                <p className="text-sm sm:text-base">
+                    Loading portfolio...
+                </p>
+            </main>
         );
     }
 

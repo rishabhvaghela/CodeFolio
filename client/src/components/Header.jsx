@@ -1,6 +1,8 @@
+
 import { API_ORIGIN } from "../config/api";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
 import {
     Bell,
     Search,
@@ -9,6 +11,7 @@ import {
     X,
     Mail
 } from "lucide-react";
+
 import { useTheme } from "../context/ThemeContext";
 
 function Header() {
@@ -103,27 +106,28 @@ function Header() {
         setShowProfile(false);
     };
 
-    const iconButtonClass = `${colors.muted} transition ${
+    const iconButtonClass = `${colors.muted} transition p-2 ${
         isDark ? "hover:text-white" : "hover:text-black"
     }`;
 
     const menuItemClass = `flex items-center gap-3 px-3 py-2 text-sm ${colors.muted} ${colors.hover} transition`;
 
     return (
-        <header className={`min-h-20 border-b ${colors.border} flex items-center justify-between px-8 relative`}>
-
+        <header className={`w-full min-w-0 min-h-20 border-b ${colors.border} flex items-center justify-between gap-3 px-4 sm:px-5 md:px-8 py-3 relative`}>
+            
             {/* HEADER TITLE */}
-            <div>
-                <h2 className={`${colors.text} text-xl font-semibold`}>
+            <div className="min-w-0">
+                <h2 className={`${colors.text} text-lg sm:text-xl font-semibold`}>
                     Dashboard
                 </h2>
 
-                <p className={`${colors.subtle} text-sm`}>
+                <p className={`${colors.subtle} text-xs sm:text-sm truncate`}>
                     Manage your developer portfolio
                 </p>
             </div>
 
-            <div className="flex items-center gap-5">
+            {/* HEADER ACTIONS */}
+            <div className="flex items-center gap-1 sm:gap-3 shrink-0">
 
                 {/* SEARCH */}
                 <button
@@ -136,7 +140,7 @@ function Header() {
                     className={iconButtonClass}
                     aria-label="Search"
                 >
-                    <Search size={20} />
+                    <Search size={19} />
                 </button>
 
                 {/* NOTIFICATIONS */}
@@ -150,7 +154,7 @@ function Header() {
                     className={iconButtonClass}
                     aria-label="Notifications"
                 >
-                    <Bell size={20} />
+                    <Bell size={19} />
                 </button>
 
                 {/* PROFILE ICON */}
@@ -162,19 +166,19 @@ function Header() {
                         setShowNotifications(false);
                     }}
                     title={user.name}
-                    className="w-9 h-9 bg-blue-600 flex items-center justify-center text-white font-semibold hover:bg-blue-500 transition"
+                    aria-label="Profile menu"
+                    className="w-9 h-9 shrink-0 bg-blue-600 flex items-center justify-center text-white font-semibold hover:bg-blue-500 transition"
                 >
                     {initials || "U"}
                 </button>
-
             </div>
 
             {/* SEARCH PANEL */}
             {showSearch && (
-                <div className={`absolute right-28 top-16 z-50 w-72 border shadow-xl ${colors.panel}`}>
+                <div className={`absolute left-3 right-3 sm:left-auto sm:right-20 top-full mt-2 z-50 w-auto sm:w-80 max-w-full border shadow-xl ${colors.panel}`}>
 
                     <div className={`flex items-center border-b ${colors.border} px-3`}>
-                        <Search size={17} className={colors.subtle} />
+                        <Search size={17} className={`${colors.subtle} shrink-0`} />
 
                         <input
                             type="text"
@@ -182,7 +186,7 @@ function Header() {
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search pages..."
-                            className={`w-full bg-transparent p-3 text-sm outline-none ${colors.text}`}
+                            className={`w-full min-w-0 bg-transparent p-3 text-sm outline-none ${colors.text}`}
                         />
 
                         <button
@@ -191,7 +195,8 @@ function Header() {
                                 setShowSearch(false);
                                 setSearchQuery("");
                             }}
-                            className={`${colors.subtle} ${isDark ? "hover:text-white" : "hover:text-black"}`}
+                            className={colors.subtle}
+                            aria-label="Close search"
                         >
                             <X size={16} />
                         </button>
@@ -219,13 +224,12 @@ function Header() {
                             </p>
                         )}
                     </div>
-
                 </div>
             )}
 
             {/* NOTIFICATION PANEL */}
             {showNotifications && (
-                <div className={`absolute right-16 top-16 z-50 w-72 border shadow-xl ${colors.panel}`}>
+                <div className={`absolute left-3 right-3 sm:left-auto sm:right-16 top-full mt-2 z-50 w-auto sm:w-80 max-w-full border shadow-xl ${colors.panel}`}>
 
                     <div className={`flex justify-between items-center p-4 border-b ${colors.border}`}>
                         <h3 className={`${colors.text} font-semibold`}>
@@ -235,7 +239,8 @@ function Header() {
                         <button
                             type="button"
                             onClick={() => setShowNotifications(false)}
-                            className={`${colors.subtle} ${isDark ? "hover:text-white" : "hover:text-black"}`}
+                            className={colors.subtle}
+                            aria-label="Close notifications"
                         >
                             <X size={17} />
                         </button>
@@ -255,16 +260,15 @@ function Header() {
                             No new notifications.
                         </p>
                     </div>
-
                 </div>
             )}
 
             {/* PROFILE MENU */}
             {showProfile && (
-                <div className={`absolute right-8 top-16 z-50 w-56 border shadow-xl ${colors.panel}`}>
+                <div className={`absolute left-3 right-3 sm:left-auto sm:right-4 top-full mt-2 z-50 w-auto sm:w-64 max-w-full border shadow-xl ${colors.panel}`}>
 
                     <div className={`p-4 border-b ${colors.border}`}>
-                        <p className={`${colors.text} text-sm font-semibold`}>
+                        <p className={`${colors.text} text-sm font-semibold break-words`}>
                             {user.name}
                         </p>
 
@@ -274,7 +278,6 @@ function Header() {
                     </div>
 
                     <div className="p-2">
-
                         <Link
                             to="/profile"
                             onClick={closePanels}
@@ -303,12 +306,9 @@ function Header() {
                             <LogOut size={16} />
                             Logout
                         </button>
-
                     </div>
-
                 </div>
             )}
-
         </header>
     );
 }

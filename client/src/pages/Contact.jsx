@@ -48,7 +48,7 @@ function Contact() {
             : "bg-gray-900 text-white hover:bg-gray-700"
     };
 
-    const inputClass = `w-full border p-3 outline-none transition focus:border-blue-500 ${colors.input}`;
+    const inputClass = `w-full min-w-0 border p-3 sm:p-3.5 text-sm sm:text-base outline-none transition focus:border-blue-500 ${colors.input}`;
 
     const handleChange = (e) => {
         setFormData({
@@ -142,19 +142,19 @@ function Contact() {
 
     return (
         <div
-            className={`min-h-screen transition-colors ${
+            className={`min-h-screen w-full overflow-x-hidden transition-colors ${
                 isDark
                     ? "bg-[#080808] text-white"
                     : "bg-gray-50 text-gray-900"
             }`}
         >
-            <div className="mx-auto max-w-5xl px-6 py-10">
+            <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8 md:py-10">
 
                 {/* Back Navigation */}
                 <button
                     type="button"
                     onClick={() => navigate(previousPage)}
-                    className={`mb-10 inline-flex items-center gap-2 text-sm transition ${
+                    className={`mb-7 sm:mb-10 inline-flex items-center gap-2 text-sm transition ${
                         isDark
                             ? "text-gray-400 hover:text-white"
                             : "text-gray-600 hover:text-black"
@@ -165,48 +165,53 @@ function Contact() {
                 </button>
 
                 {/* Page Header */}
-                <div className="mb-10 text-center">
+                <div className="mb-7 sm:mb-10 text-center">
                     <div className="mb-4 flex justify-center">
                         <div
-                            className={`border p-4 ${
+                            className={`border p-3 sm:p-4 ${
                                 isDark
                                     ? "border-white/10 bg-white/5"
                                     : "border-gray-200 bg-white"
                             }`}
                         >
-                            <Mail size={30} className="text-blue-500" />
+                            <Mail
+                                size={26}
+                                className="text-blue-500 sm:w-[30px] sm:h-[30px]"
+                            />
                         </div>
                     </div>
 
-                    <h1 className="text-3xl font-bold">
+                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold">
                         Contact Us
                     </h1>
 
-                    <p className={`mt-3 text-sm ${colors.muted}`}>
+                    <p className={`mt-3 text-sm sm:text-base leading-6 ${colors.muted}`}>
                         Have a question or need help with CodeFolio?
-                        <br />
-                        Send us a message and we'll get back to you.
+                        <br className="hidden sm:block" />
+                        <span className="sm:ml-1">
+                            Send us a message and we'll get back to you.
+                        </span>
                     </p>
                 </div>
 
                 {/* Contact Form */}
-                <div className="mx-auto max-w-2xl">
-                    <section className={`border p-6 sm:p-8 ${colors.card}`}>
+                <div className="mx-auto w-full max-w-2xl min-w-0">
+                    <section className={`border p-4 sm:p-6 md:p-8 ${colors.card}`}>
 
-                        <div className="mb-7 flex items-center gap-3">
+                        <div className="mb-5 sm:mb-7 flex items-center gap-3">
                             <MessageSquare
                                 size={21}
-                                className="text-blue-500"
+                                className="text-blue-500 shrink-0"
                             />
 
-                            <h2 className="text-lg font-semibold">
+                            <h2 className="text-base sm:text-lg font-semibold">
                                 Send a Message
                             </h2>
                         </div>
 
                         <form
                             onSubmit={handleSubmit}
-                            className="space-y-5"
+                            className="space-y-4 sm:space-y-5"
                         >
                             <div>
                                 <label className={`mb-2 block text-sm ${colors.muted}`}>
@@ -221,6 +226,7 @@ function Contact() {
                                     placeholder="Enter your full name"
                                     maxLength={100}
                                     required
+                                    autoComplete="name"
                                     className={inputClass}
                                 />
                             </div>
@@ -238,6 +244,7 @@ function Contact() {
                                     placeholder="Enter your email address"
                                     maxLength={254}
                                     required
+                                    autoComplete="email"
                                     className={inputClass}
                                 />
                             </div>
@@ -272,7 +279,7 @@ function Contact() {
                                     rows={6}
                                     maxLength={3000}
                                     required
-                                    className={`${inputClass} resize-y`}
+                                    className={`${inputClass} resize-y min-h-[140px]`}
                                 />
 
                                 <p className={`mt-1 text-right text-xs ${colors.muted}`}>
@@ -280,14 +287,16 @@ function Contact() {
                                 </p>
                             </div>
 
+                            {/* Error Message */}
                             {error && (
-                                <div className="border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500">
+                                <div className="border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500 break-words">
                                     {error}
                                 </div>
                             )}
 
+                            {/* Success Message */}
                             {success && (
-                                <div className="border border-green-500/30 bg-green-500/10 p-3 text-sm text-green-500">
+                                <div className="border border-green-500/30 bg-green-500/10 p-3 text-sm text-green-500 break-words">
                                     {success}
                                 </div>
                             )}
@@ -295,7 +304,7 @@ function Contact() {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className={`flex w-full items-center justify-center gap-2 px-5 py-3 font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${colors.button}`}
+                                className={`flex w-full items-center justify-center gap-2 px-5 py-3 sm:py-3.5 text-sm sm:text-base font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${colors.button}`}
                             >
                                 <Send size={17} />
 
@@ -306,14 +315,14 @@ function Contact() {
                         </form>
                     </section>
 
-                    <p className={`mt-6 text-center text-xs ${colors.muted}`}>
+                    <p className={`mt-5 sm:mt-6 text-center text-xs sm:text-sm leading-5 ${colors.muted}`}>
                         Your message will be sent directly to the CodeFolio
                         support email.
                     </p>
                 </div>
 
                 {/* Footer */}
-                <div className={`mt-12 border-t pt-6 text-center text-xs ${
+                <div className={`mt-9 sm:mt-12 border-t pt-5 sm:pt-6 text-center text-xs ${
                     isDark
                         ? "border-white/10 text-gray-500"
                         : "border-gray-200 text-gray-500"

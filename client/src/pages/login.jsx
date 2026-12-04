@@ -1,3 +1,4 @@
+
 import { API_ORIGIN } from "../config/api";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -44,6 +45,8 @@ function Login() {
             ...formData,
             [e.target.name]: e.target.value,
         });
+
+        if (error) setError("");
     };
 
     const handleSubmit = async (e) => {
@@ -77,61 +80,75 @@ function Login() {
 
             navigate("/dashboard");
         } catch (err) {
-            setError(err.message);
+            setError(err.message || "Something went wrong. Please try again.");
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div
-            className={`min-h-screen ${colors.page} flex items-center justify-center px-5 transition-colors duration-300`}
+        <main
+            className={`min-h-screen min-h-[100svh] ${colors.page} flex items-center justify-center px-4 py-8 sm:px-6 sm:py-10 transition-colors duration-300`}
         >
-            <div className={`w-full max-w-md border ${colors.card} p-8`}>
-                <h1 className={`text-3xl font-bold ${colors.heading}`}>
+            <div
+                className={`w-full max-w-md border ${colors.card} p-5 sm:p-7 md:p-8`}
+            >
+                <h1
+                    className={`text-2xl sm:text-3xl font-bold break-words ${colors.heading}`}
+                >
                     CodeFolio
                 </h1>
 
-                <p className={`${colors.text} mt-2 mb-8`}>
+                <p className={`${colors.text} mt-2 mb-6 sm:mb-8 text-sm sm:text-base`}>
                     Login to your developer account.
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
-                    <div>
-                        <label className={`block ${colors.label} mb-2 text-sm`}>
+                    <div className="min-w-0">
+                        <label
+                            htmlFor="email"
+                            className={`block ${colors.label} mb-2 text-sm`}
+                        >
                             Email Address
                         </label>
 
                         <input
+                            id="email"
                             type="email"
                             name="email"
                             value={formData.email}
                             onChange={handleChange}
                             required
+                            autoComplete="email"
                             placeholder="Enter your email"
-                            className={`w-full border p-3 outline-none transition-colors ${colors.input}`}
+                            className={`w-full min-w-0 border p-3 text-base outline-none transition-colors ${colors.input}`}
                         />
                     </div>
 
-                    <div>
-                        <label className={`block ${colors.label} mb-2 text-sm`}>
+                    <div className="min-w-0">
+                        <label
+                            htmlFor="password"
+                            className={`block ${colors.label} mb-2 text-sm`}
+                        >
                             Password
                         </label>
 
                         <input
+                            id="password"
                             type="password"
                             name="password"
                             value={formData.password}
                             onChange={handleChange}
                             required
+                            autoComplete="current-password"
                             placeholder="Enter your password"
-                            className={`w-full border p-3 outline-none transition-colors ${colors.input}`}
+                            className={`w-full min-w-0 border p-3 text-base outline-none transition-colors ${colors.input}`}
                         />
 
-                        <div className="text-right mt-2">
+                        <div className="text-right mt-3">
                             <Link
                                 to="/forgot-password"
-                                className={`text-sm ${colors.secondaryLink} hover:underline`}
+                                className={`inline-block text-sm ${colors.secondaryLink} hover:underline`}
                             >
                                 Forgot Password?
                             </Link>
@@ -139,7 +156,10 @@ function Login() {
                     </div>
 
                     {error && (
-                        <p className="text-red-500 text-sm">
+                        <p
+                            role="alert"
+                            className="text-red-500 text-sm break-words"
+                        >
                             {error}
                         </p>
                     )}
@@ -147,23 +167,23 @@ function Login() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className={`w-full py-3 font-semibold disabled:opacity-50 transition-colors ${colors.button}`}
+                        className={`w-full min-h-11 py-3 px-4 font-semibold text-sm sm:text-base disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${colors.button}`}
                     >
                         {loading ? "Logging in..." : "Login"}
                     </button>
                 </form>
 
-                <p className={`${colors.text} text-sm mt-6 text-center`}>
+                <p className={`${colors.text} text-sm mt-6 text-center leading-relaxed`}>
                     Don't have an account?{" "}
                     <Link
                         to="/register"
-                        className={`${colors.link} hover:underline`}
+                        className={`${colors.link} hover:underline font-medium`}
                     >
                         Register
                     </Link>
                 </p>
             </div>
-        </div>
+        </main>
     );
 }
 
