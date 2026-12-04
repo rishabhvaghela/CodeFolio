@@ -14,6 +14,37 @@ import {
 
 import { useTheme } from "../context/ThemeContext";
 
+function HeaderSkeleton({ isDark }) {
+    const skeletonColor = isDark ? "bg-white/10" : "bg-gray-200";
+
+    const Skeleton = ({ className = "" }) => (
+        <div
+            className={`animate-pulse ${skeletonColor} ${className}`}
+        />
+    );
+
+    return (
+        <header
+            className={`w-full min-w-0 min-h-20 border-b flex items-center justify-between gap-3 px-4 sm:px-5 md:px-8 py-3 ${
+                isDark ? "border-white/10" : "border-gray-200"
+            }`}
+        >
+            {/* Title Skeleton */}
+            <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-6 w-32" />
+                <Skeleton className="h-3 w-52 max-w-full" />
+            </div>
+
+            {/* Actions Skeleton */}
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                <Skeleton className="w-9 h-9" />
+                <Skeleton className="w-9 h-9" />
+                <Skeleton className="w-9 h-9" />
+            </div>
+        </header>
+    );
+}
+
 function Header() {
     const navigate = useNavigate();
     const { theme } = useTheme();
@@ -23,6 +54,8 @@ function Header() {
         name: "User",
         username: ""
     });
+
+    const [loading, setLoading] = useState(true);
 
     const [showSearch, setShowSearch] = useState(false);
     const [showNotifications, setShowNotifications] = useState(false);
@@ -43,6 +76,8 @@ function Header() {
     };
 
     useEffect(() => {
+        let isMounted = true;
+
         const fetchUser = async () => {
             try {
                 const token = localStorage.getItem("codefolio_token");
@@ -60,7 +95,7 @@ function Header() {
 
                 const data = await response.json();
 
-                if (response.ok) {
+                if (response.ok && isMounted) {
                     setUser({
                         name: data.name || "User",
                         username: data.username || ""
@@ -68,10 +103,18 @@ function Header() {
                 }
             } catch (error) {
                 console.error("Unable to fetch user:", error);
+            } finally {
+                if (isMounted) {
+                    setLoading(false);
+                }
             }
         };
 
         fetchUser();
+
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     const initials = user.name
@@ -112,9 +155,14 @@ function Header() {
 
     const menuItemClass = `flex items-center gap-3 px-3 py-2 text-sm ${colors.muted} ${colors.hover} transition`;
 
+    // Show header skeleton while user data loads
+    if (loading) {
+        return <HeaderSkeleton isDark={isDark} />;
+    }
+
     return (
         <header className={`w-full min-w-0 min-h-20 border-b ${colors.border} flex items-center justify-between gap-3 px-4 sm:px-5 md:px-8 py-3 relative`}>
-            
+
             {/* HEADER TITLE */}
             <div className="min-w-0">
                 <h2 className={`${colors.text} text-lg sm:text-xl font-semibold`}>

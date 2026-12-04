@@ -17,14 +17,74 @@ import {
 import { NavLink, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 
+function SidebarSkeleton({ isDark }) {
+    const skeletonColor = isDark ? "bg-white/10" : "bg-gray-200";
+
+    const Skeleton = ({ className = "" }) => (
+        <div
+            className={`relative overflow-hidden animate-pulse ${skeletonColor} ${className}`}
+        />
+    );
+
+    return (
+        <aside
+            className={`w-full md:w-56 lg:w-64 md:min-h-screen md:h-screen md:sticky md:top-0 border-b md:border-b-0 md:border-r p-4 md:p-5 lg:p-6 flex flex-col ${
+                isDark
+                    ? "bg-[#0d0d0d] border-white/10"
+                    : "bg-white border-gray-200"
+            }`}
+        >
+            {/* Logo */}
+            <div className="mb-4 md:mb-10">
+                <Skeleton className="h-7 w-32" />
+            </div>
+
+            {/* Workspace */}
+            <div className="hidden md:block mb-4">
+                <Skeleton className="h-3 w-20" />
+            </div>
+
+            {/* Navigation Skeleton */}
+            <div className="flex md:flex-col gap-2 overflow-hidden pb-2 md:pb-0">
+                {[1, 2, 3, 4, 5].map((item) => (
+                    <div
+                        key={item}
+                        className="shrink-0 flex items-center gap-3 p-3 w-fit md:w-full"
+                    >
+                        <Skeleton className="w-[18px] h-[18px]" />
+                        <Skeleton className="h-3 w-20 md:w-28" />
+                    </div>
+                ))}
+            </div>
+
+            {/* Bottom Actions Skeleton */}
+            <div className="flex md:flex-col gap-2 mt-3 md:mt-auto overflow-hidden pb-1 md:pb-0">
+                {[1, 2, 3, 4].map((item) => (
+                    <div
+                        key={item}
+                        className="shrink-0 flex items-center gap-3 p-3 w-fit md:w-full"
+                    >
+                        <Skeleton className="w-[18px] h-[18px]" />
+                        <Skeleton className="h-3 w-20 md:w-28" />
+                    </div>
+                ))}
+            </div>
+        </aside>
+    );
+}
+
 function Sidebar() {
     const navigate = useNavigate();
-    const [username, setUsername] = useState("");
-    const { theme } = useTheme();
 
+    const [username, setUsername] = useState("");
+    const [loading, setLoading] = useState(true);
+
+    const { theme } = useTheme();
     const isDark = theme === "dark";
 
     useEffect(() => {
+        let isMounted = true;
+
         const fetchUsername = async () => {
             try {
                 const token = localStorage.getItem("codefolio_token");
@@ -42,15 +102,23 @@ function Sidebar() {
 
                 const data = await response.json();
 
-                if (response.ok) {
-                    setUsername(data.username);
+                if (response.ok && isMounted) {
+                    setUsername(data.username || "");
                 }
             } catch (error) {
                 console.error("Unable to fetch portfolio username:", error);
+            } finally {
+                if (isMounted) {
+                    setLoading(false);
+                }
             }
         };
 
         fetchUsername();
+
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     const linkStyle = ({ isActive }) =>
@@ -85,6 +153,11 @@ function Sidebar() {
         { to: "/templates", label: "Templates", icon: Palette },
     ];
 
+    // Show complete sidebar skeleton while username loads
+    if (loading) {
+        return <SidebarSkeleton isDark={isDark} />;
+    }
+
     return (
         <aside
             className={`w-full md:w-56 lg:w-64 md:min-h-screen md:h-screen md:sticky md:top-0 border-b md:border-b-0 md:border-r p-4 md:p-5 lg:p-6 flex flex-col transition-colors ${
@@ -117,7 +190,7 @@ function Sidebar() {
                 ))}
             </nav>
 
-            {/* Bottom actions */}
+            {/* Bottom Actions */}
             <div className="flex md:flex-col gap-2 mt-3 md:mt-auto overflow-x-auto md:overflow-visible pb-1 md:pb-0 scrollbar-hide">
                 <button
                     onClick={handleMyWebsite}

@@ -14,7 +14,7 @@ import {
     Menu,
     X,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTheme } from "../context/ThemeContext";
 
@@ -45,10 +45,227 @@ const features = [
     },
 ];
 
+// LANDING PAGE SKELETON
+function LandingPageSkeleton({ isDark }) {
+    const surface = isDark ? "bg-[#171717]" : "bg-gray-200";
+    const card = isDark ? "bg-[#0d0d0d]" : "bg-white";
+    const border = isDark ? "border-white/10" : "border-gray-200";
+
+    const Skeleton = ({ className = "" }) => (
+        <div className={`animate-pulse ${surface} ${className}`} />
+    );
+
+    return (
+        <main
+            className={`min-h-screen ${
+                isDark ? "bg-[#080808]" : "bg-gray-50"
+            }`}
+        >
+            {/* NAVBAR SKELETON */}
+            <header className={`border-b ${border}`}>
+                <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
+                    <div className="flex items-center gap-3">
+                        <Skeleton className="h-10 w-10" />
+                        <Skeleton className="h-6 w-28" />
+                    </div>
+
+                    <div className="hidden items-center gap-9 md:flex">
+                        {[1, 2, 3].map((item) => (
+                            <Skeleton key={item} className="h-4 w-20" />
+                        ))}
+                    </div>
+
+                    <div className="hidden items-center gap-5 md:flex">
+                        <Skeleton className="h-4 w-12" />
+                        <Skeleton className="h-11 w-32" />
+                    </div>
+
+                    <Skeleton className="h-7 w-7 md:hidden" />
+                </div>
+            </header>
+
+            {/* HERO SKELETON */}
+            <section className={`border-b ${border}`}>
+                <div className="mx-auto grid max-w-7xl items-center gap-16 px-6 py-24 lg:grid-cols-2 lg:px-10 lg:py-32">
+                    <div>
+                        <Skeleton className="mb-8 h-9 w-64" />
+
+                        <Skeleton className="h-16 w-full max-w-lg" />
+                        <Skeleton className="mt-3 h-16 w-4/5 max-w-lg" />
+                        <Skeleton className="mt-3 h-16 w-3/4 max-w-lg" />
+
+                        <Skeleton className="mt-8 h-5 w-full max-w-xl" />
+                        <Skeleton className="mt-3 h-5 w-4/5 max-w-xl" />
+                        <Skeleton className="mt-3 h-5 w-3/5 max-w-xl" />
+
+                        <div className="mt-10 flex flex-wrap gap-4">
+                            <Skeleton className="h-14 w-52" />
+                            <Skeleton className="h-14 w-52" />
+                        </div>
+
+                        <div className="mt-12 flex gap-7">
+                            <Skeleton className="h-4 w-36" />
+                            <Skeleton className="h-4 w-36" />
+                        </div>
+                    </div>
+
+                    {/* PORTFOLIO PREVIEW */}
+                    <div className={`border ${border} ${card} p-7 sm:p-9`}>
+                        <div className="mb-8 flex items-center gap-4">
+                            <Skeleton className="h-16 w-16" />
+
+                            <div className="flex-1">
+                                <Skeleton className="h-5 w-40" />
+                                <Skeleton className="mt-3 h-4 w-32" />
+                            </div>
+                        </div>
+
+                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="mt-4 h-4 w-full" />
+                        <Skeleton className="mt-3 h-4 w-4/5" />
+
+                        <div className="mt-9">
+                            <Skeleton className="mb-5 h-4 w-36" />
+
+                            <div className="grid grid-cols-2 gap-3">
+                                {[1, 2].map((item) => (
+                                    <div
+                                        key={item}
+                                        className={`border ${border} p-4`}
+                                    >
+                                        <Skeleton className="mb-5 h-20 w-full" />
+                                        <Skeleton className="h-4 w-3/4" />
+                                        <Skeleton className="mt-3 h-3 w-1/2" />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <Skeleton className="mt-8 h-px w-full" />
+                    </div>
+                </div>
+            </section>
+
+            {/* FEATURES SKELETON */}
+            <section className={`border-b ${border}`}>
+                <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10">
+                    <Skeleton className="h-4 w-44" />
+                    <Skeleton className="mt-5 h-10 w-full max-w-2xl" />
+                    <Skeleton className="mt-5 h-4 w-full max-w-xl" />
+
+                    <div className="mt-14 grid gap-px sm:grid-cols-2 lg:grid-cols-4">
+                        {[1, 2, 3, 4].map((item) => (
+                            <div
+                                key={item}
+                                className={`border ${border} ${card} p-7`}
+                            >
+                                <Skeleton className="mb-8 h-12 w-12" />
+                                <Skeleton className="h-5 w-3/4" />
+                                <Skeleton className="mt-5 h-4 w-full" />
+                                <Skeleton className="mt-3 h-4 w-5/6" />
+                                <Skeleton className="mt-3 h-4 w-2/3" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* TEMPLATES SKELETON */}
+            <section className={`border-b ${border}`}>
+                <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10">
+                    <Skeleton className="h-4 w-36" />
+                    <Skeleton className="mt-5 h-10 w-full max-w-lg" />
+                    <Skeleton className="mt-5 h-4 w-full max-w-xl" />
+
+                    <div className="mt-14 grid gap-7 md:grid-cols-2">
+                        {[1, 2].map((item) => (
+                            <div
+                                key={item}
+                                className={`border ${border} ${card} p-5`}
+                            >
+                                <Skeleton className="h-64 w-full" />
+                                <Skeleton className="mt-6 h-5 w-32" />
+                                <Skeleton className="mt-3 h-4 w-48" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* HOW IT WORKS SKELETON */}
+            <section className={`border-b ${border}`}>
+                <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10">
+                    <Skeleton className="mx-auto h-4 w-36" />
+                    <Skeleton className="mx-auto mt-5 h-10 w-full max-w-xl" />
+
+                    <div className="mt-16 grid gap-10 md:grid-cols-3">
+                        {[1, 2, 3].map((item) => (
+                            <div
+                                key={item}
+                                className={`border-t ${border} pt-7`}
+                            >
+                                <Skeleton className="h-4 w-12" />
+                                <Skeleton className="mt-6 h-6 w-3/4" />
+                                <Skeleton className="mt-4 h-4 w-full" />
+                                <Skeleton className="mt-3 h-4 w-4/5" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* CTA SKELETON */}
+            <section className="px-6 py-28 text-center">
+                <Skeleton className="mx-auto h-14 w-14" />
+                <Skeleton className="mx-auto mt-8 h-12 w-full max-w-xl" />
+                <Skeleton className="mx-auto mt-4 h-12 w-full max-w-md" />
+                <Skeleton className="mx-auto mt-6 h-4 w-full max-w-lg" />
+                <Skeleton className="mx-auto mt-9 h-14 w-48" />
+            </section>
+
+            {/* FOOTER SKELETON */}
+            <footer className={`border-t ${border}`}>
+                <div className="mx-auto flex max-w-7xl flex-col gap-7 px-6 py-9 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+                    <Skeleton className="h-9 w-36" />
+                    <Skeleton className="h-4 w-64" />
+                    <Skeleton className="h-4 w-40" />
+                </div>
+            </footer>
+        </main>
+    );
+}
+
 function LandingPage() {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [loading, setLoading] = useState(true);
+
     const { theme } = useTheme();
     const isDark = theme === "dark";
+
+    // SHOW SKELETON ON EVERY PAGE MOUNT / RELOAD
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setLoading(false);
+        }, 600);
+
+        return () => clearTimeout(timer);
+    }, []);
+
+    if (loading) {
+        return (
+            <>
+                <Helmet>
+                    <title>CodeFolio — Build Your Developer Portfolio</title>
+                    <meta
+                        name="description"
+                        content="Create a professional developer portfolio in minutes with CodeFolio."
+                    />
+                </Helmet>
+
+                <LandingPageSkeleton isDark={isDark} />
+            </>
+        );
+    }
 
     const colors = {
         background: isDark ? "bg-[#080808]" : "bg-gray-50",
