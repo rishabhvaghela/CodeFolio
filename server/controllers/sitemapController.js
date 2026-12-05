@@ -1,6 +1,49 @@
 
 const User = require("../models/User");
 
+const RESERVED_PATHS = new Set([
+    "api",
+    "login",
+    "register",
+    "dashboard",
+    "profile",
+    "portfolio-profile",
+    "projects",
+    "templates",
+    "settings",
+    "contact",
+    "forgot-password",
+    "reset-password",
+    "robots.txt",
+    "sitemap.xml"
+]);
+
+// Escape special XML characters.
+const escapeXml = (value) => {
+    return String(value).replace(/[<>&'"]/g, (character) => ({
+        "<": "&lt;",
+        ">": "&gt;",
+        "&": "&amp;",
+        "'": "&apos;",
+        '"': "&quot;"
+    })[character]);
+};
+
+// Generate a valid ISO date.
+const getLastModified = (date) => {
+    if (!date) {
+        return "";
+    }
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+        return "";
+    }
+
+    return parsedDate.toISOString();
+};
+
 const getSitemap = async (req, res) => {
     try {
         const siteUrl = (
@@ -8,7 +51,7 @@ const getSitemap = async (req, res) => {
             `${req.protocol}://${req.get("host")}`
         ).replace(/\/+$/, "");
 
-        // Fetch usernames for public portfolio URLs.
+        // Fetch users with usernames.
         const users = await User.find({
             username: {
                 $exists: true,
@@ -20,15 +63,6 @@ const getSitemap = async (req, res) => {
             .sort({ createdAt: -1 })
             .lean();
 
-        const escapeXml = (value) =>
-            String(value).replace(/[<>&'"]/g, (character) => ({
-                "<": "&lt;",
-                ">": "&gt;",
-                "&": "&amp;",
-                "'": "&apos;",
-                '"': "&quot;"
-            })[character]);
-
         // Homepage URL.
         const staticUrls = `
     <url>
@@ -37,24 +71,39 @@ const getSitemap = async (req, res) => {
         <priority>1.0</priority>
     </url>`;
 
-        // Public portfolio URLs.
+        // Generate public portfolio URLs.
         const portfolioUrls = users
-            .filter((user) => user.username.trim())
+            .filter((user) => {
+                if (
+                    !user.username ||
+                    typeof user.username !== "string"
+                ) {
+                    return false;
+                }
+
+                const username = user.username.trim().toLowerCase();
+
+                return (
+                    username.length > 0 &&
+                    !username.includes("/") &&
+                    !RESERVED_PATHS.has(username)
+                );
+            })
             .map((user) => {
                 const username = encodeURIComponent(
                     user.username.trim().toLowerCase()
                 );
 
-                const lastModified =
-                    user.updatedAt || user.createdAt;
+                const lastmod = getLastModified(
+                    user.updatedAt || user.createdAt
+                );
 
-                const lastmod = lastModified
-                    ? new Date(lastModified).toISOString()
-                    : "";
+                const portfolioUrl =
+                    `${siteUrl}/${username}`;
 
                 return `
     <url>
-        <loc>${escapeXml(`${siteUrl}/${username}`)}</loc>
+        <loc>${escapeXml(portfolioUrl)}</loc>
         ${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
@@ -62,14 +111,17 @@ const getSitemap = async (req, res) => {
             })
             .join("");
 
+        // Complete XML sitemap.
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${staticUrls}
 ${portfolioUrls}
 </urlset>`;
 
-        res.set("Content-Type", "application/xml; charset=utf-8");
-        res.set("Cache-Control", "public, max-age=3600");
+        res.set({
+            "Content-Type": "application/xml; charset=utf-8",
+            "Cache-Control": "public, max-age=3600"
+        });
 
         return res.status(200).send(xml);
 
@@ -82,4 +134,6 @@ ${portfolioUrls}
     }
 };
 
-module.exports = { getSitemap };
+module.exports = {
+    getSitemap
+};

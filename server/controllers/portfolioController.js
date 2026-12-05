@@ -34,21 +34,45 @@ const getPublicPortfolioData = async (username) => {
         ? legacyProfile.toObject()
         : {};
 
+    // Combine current and legacy profile data.
     const profile = {
         ...oldProfile,
         ...currentProfile,
+
         fullName:
             currentProfile.fullName ||
             oldProfile.fullName ||
             user.name,
+
+        professionalTitle:
+            currentProfile.professionalTitle ||
+            oldProfile.professionalTitle ||
+            currentProfile.jobTitle ||
+            oldProfile.jobTitle ||
+            "Developer",
+
         bio:
             currentProfile.bio ||
             oldProfile.bio ||
             "",
+
+        profileImage:
+            currentProfile.profileImage ||
+            oldProfile.profileImage ||
+            currentProfile.avatar ||
+            oldProfile.avatar ||
+            "",
+
+        location:
+            currentProfile.location ||
+            oldProfile.location ||
+            "",
+
         resumeUrl:
             currentProfile.resumeUrl ||
             oldProfile.resumeUrl ||
             "",
+
         socialLinks: Object.fromEntries(
             ["github", "linkedin", "twitter", "website"].map((key) => [
                 key,
@@ -59,14 +83,17 @@ const getPublicPortfolioData = async (username) => {
         )
     };
 
+    // Fetch public projects.
     const projects = await Project.find({
         userId: user._id
     }).sort({ createdAt: -1 });
 
+    // Fetch skills.
     let skills = await Skill.find({
         userId: user._id
     }).sort({ createdAt: -1 });
 
+    // Support skills stored in the legacy profile.
     if (
         skills.length === 0 &&
         Array.isArray(oldProfile.skills) &&
@@ -93,7 +120,9 @@ const getPublicPortfolioData = async (username) => {
 // Existing public JSON API.
 const getPublicPortfolio = async (req, res) => {
     try {
-        const portfolio = await getPublicPortfolioData(req.params.username);
+        const portfolio = await getPublicPortfolioData(
+            req.params.username
+        );
 
         if (!portfolio) {
             return res.status(404).json({
@@ -106,6 +135,7 @@ const getPublicPortfolio = async (req, res) => {
             success: true,
             portfolio
         });
+
     } catch (error) {
         console.error("Public Portfolio Error:", error);
 

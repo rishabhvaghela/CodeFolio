@@ -18,6 +18,59 @@ import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTheme } from "../context/ThemeContext";
 
+const SITE_URL = (
+    import.meta.env.VITE_SITE_URL ||
+    window.location.origin
+).replace(/\/+$/, "");
+
+const HOME_URL = `${SITE_URL}/`;
+
+const SEO_TITLE = "CodeFolio | Developer Portfolio Builder";
+
+const SEO_DESCRIPTION =
+    "Create your professional developer portfolio with CodeFolio. Showcase your projects, skills, experience, and resume using customizable portfolio templates.";
+
+const OG_DESCRIPTION =
+    "Build and share your professional developer portfolio with CodeFolio.";
+
+function HomePageSEO() {
+    return (
+        <Helmet>
+            <title>{SEO_TITLE}</title>
+
+            <meta
+                name="description"
+                content={SEO_DESCRIPTION}
+            />
+
+            <meta name="robots" content="index, follow" />
+
+            <link rel="canonical" href={HOME_URL} />
+
+            {/* Open Graph */}
+            <meta property="og:type" content="website" />
+            <meta property="og:site_name" content="CodeFolio" />
+            <meta property="og:title" content={SEO_TITLE} />
+            <meta
+                property="og:description"
+                content={OG_DESCRIPTION}
+            />
+            <meta property="og:url" content={HOME_URL} />
+
+            {/* Twitter Cards */}
+            <meta
+                name="twitter:card"
+                content="summary_large_image"
+            />
+            <meta name="twitter:title" content={SEO_TITLE} />
+            <meta
+                name="twitter:description"
+                content={OG_DESCRIPTION}
+            />
+        </Helmet>
+    );
+}
+
 const features = [
     {
         icon: LayoutTemplate,
@@ -57,9 +110,8 @@ function LandingPageSkeleton({ isDark }) {
 
     return (
         <main
-            className={`min-h-screen ${
-                isDark ? "bg-[#080808]" : "bg-gray-50"
-            }`}
+            className={`min-h-screen ${isDark ? "bg-[#080808]" : "bg-gray-50"
+                }`}
         >
             {/* NAVBAR SKELETON */}
             <header className={`border-b ${border}`}>
@@ -254,14 +306,7 @@ function LandingPage() {
     if (loading) {
         return (
             <>
-                <Helmet>
-                    <title>CodeFolio — Build Your Developer Portfolio</title>
-                    <meta
-                        name="description"
-                        content="Create a professional developer portfolio in minutes with CodeFolio."
-                    />
-                </Helmet>
-
+                <HomePageSEO />
                 <LandingPageSkeleton isDark={isDark} />
             </>
         );
@@ -290,13 +335,7 @@ function LandingPage() {
 
     return (
         <>
-            <Helmet>
-                <title>CodeFolio — Build Your Developer Portfolio</title>
-                <meta
-                    name="description"
-                    content="Create a professional developer portfolio in minutes with CodeFolio. Showcase your projects, skills and experience using beautiful templates."
-                />
-            </Helmet>
+            <HomePageSEO />
 
             <main
                 className={`min-h-screen ${colors.background} ${colors.text} transition-colors duration-200`}
@@ -382,9 +421,8 @@ function LandingPage() {
                 {/* HERO */}
                 <section className={`relative overflow-hidden border-b ${colors.border}`}>
                     <div
-                        className={`pointer-events-none absolute left-1/2 top-0 h-[500px] w-[700px] -translate-x-1/2 rounded-full blur-[140px] ${
-                            isDark ? "bg-blue-500/[0.07]" : "bg-blue-500/[0.06]"
-                        }`}
+                        className={`pointer-events-none absolute left-1/2 top-0 h-[500px] w-[700px] -translate-x-1/2 rounded-full blur-[140px] ${isDark ? "bg-blue-500/[0.07]" : "bg-blue-500/[0.06]"
+                            }`}
                     />
 
                     <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 py-24 lg:grid-cols-2 lg:px-10 lg:py-32">
@@ -762,9 +800,8 @@ function LandingPage() {
                 {/* CTA */}
                 <section className="relative overflow-hidden">
                     <div
-                        className={`pointer-events-none absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full blur-[120px] ${
-                            isDark ? "bg-blue-500/10" : "bg-blue-500/[0.07]"
-                        }`}
+                        className={`pointer-events-none absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full blur-[120px] ${isDark ? "bg-blue-500/10" : "bg-blue-500/[0.07]"
+                            }`}
                     />
 
                     <div className="relative mx-auto max-w-5xl px-6 py-28 text-center">

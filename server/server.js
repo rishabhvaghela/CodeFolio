@@ -1,6 +1,5 @@
 
 const express = require("express");
-
 const cors = require("cors");
 const path = require("path");
 const fs = require("fs");
@@ -19,17 +18,12 @@ const {
 
 const app = express();
 
-
-
 // Profile image upload directory
 const uploadsDir = path.join(__dirname, "uploads");
 const profileImagesDir = path.join(uploadsDir, "profile-images");
 
 // Create upload directories if they do not exist
-fs.mkdirSync(
-    path.join(uploadsDir, "profile-images"),
-    { recursive: true }
-);
+fs.mkdirSync(profileImagesDir, { recursive: true });
 
 // Serve uploaded images publicly
 app.use(
@@ -45,7 +39,7 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-
+// CORS configuration
 const allowedOrigins = (
     process.env.CLIENT_URL ||
     "http://localhost:5173,http://127.0.0.1:5173"
@@ -56,8 +50,6 @@ const allowedOrigins = (
 
 app.use(cors({
     origin: (origin, callback) => {
-        // Allow requests without an Origin header
-        // and requests from configured frontend origins.
         if (
             !origin ||
             allowedOrigins.includes(origin.replace(/\/$/, ""))
@@ -73,7 +65,6 @@ app.use(cors({
     },
     credentials: true
 }));
-
 
 // API routes
 app.use("/api/auth", require("./routes/authRoutes"));
@@ -92,15 +83,20 @@ app.get("/api/health", (req, res) => {
     });
 });
 
+// Get the public website URL
+const getSiteUrl = (req) => {
+    return (
+        process.env.SITE_URL ||
+        `${req.protocol}://${req.get("host")}`
+    ).replace(/\/+$/, "");
+};
+
 // Sitemap
 app.get("/sitemap.xml", getSitemap);
 
 // Robots.txt
 app.get("/robots.txt", (req, res) => {
-    const siteUrl = (
-        process.env.SITE_URL ||
-        `${req.protocol}://${req.get("host")}`
-    ).replace(/\/+$/, "");
+    const siteUrl = getSiteUrl(req);
 
     const robots = `
 User-agent: *
@@ -145,7 +141,7 @@ const reservedPaths = new Set([
     "reset-password"
 ]);
 
-// Escape HTML values
+// Escape HTML values before inserting them into HTML
 const escapeHtml = (value = "") => {
     return String(value).replace(/[&<>"']/g, (character) => ({
         "&": "&amp;",
@@ -180,12 +176,25 @@ const getAbsoluteUrl = (value, baseUrl) => {
     }
 };
 
+// Remove existing SEO metadata to prevent duplicates
+const removeExistingSeoMetadata = (html) => {
+    return html
+        .replace(/<title>[\s\S]*?<\/title>/i, "")
+        .replace(/<meta\s+name=["']description["'][^>]*>/gi, "")
+        .replace(/<meta\s+name=["']robots["'][^>]*>/gi, "")
+        .replace(/<meta\s+name=["']author["'][^>]*>/gi, "")
+        .replace(/<link\s+rel=["']canonical["'][^>]*>/gi, "")
+        .replace(/<meta\s+property=["']og:[^"']+["'][^>]*>/gi, "")
+        .replace(/<meta\s+name=["']twitter:[^"']+["'][^>]*>/gi, "")
+        .replace(
+            /<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi,
+            ""
+        );
+};
+
 // Generate server-side portfolio SEO metadata
 const createPortfolioHtml = (html, portfolio, req) => {
-    const siteUrl = (
-        process.env.SITE_URL ||
-        `${req.protocol}://${req.get("host")}`
-    ).replace(/\/+$/, "");
+    const siteUrl = getSiteUrl(req);
 
     const username = portfolio.user.username;
     const profile = portfolio.profile || {};
@@ -201,8 +210,13 @@ const createPortfolioHtml = (html, portfolio, req) => {
 
     const title = `${developerName} | ${professionalTitle}`;
 
+    const bio =
+        typeof profile.bio === "string"
+            ? profile.bio.trim()
+            : "";
+
     const description = (
-        profile.bio ||
+        bio ||
         `Explore ${developerName}'s projects, skills and developer portfolio on CodeFolio.`
     )
         .replace(/\s+/g, " ")
@@ -223,6 +237,7 @@ const createPortfolioHtml = (html, portfolio, req) => {
         .map((url) => getAbsoluteUrl(url, siteUrl))
         .filter(Boolean);
 
+    // Structured data for search engines
     const personSchema = {
         "@context": "https://schema.org",
         "@type": "ProfilePage",
@@ -249,7 +264,9 @@ const createPortfolioHtml = (html, portfolio, req) => {
 
     const metadata = `
         <title>${escapeHtml(title)}</title>
+
         <meta name="description" content="${escapeHtml(description)}">
+        <meta name="author" content="${escapeHtml(developerName)}">
         <meta name="robots" content="index, follow">
 
         <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
@@ -275,17 +292,28 @@ const createPortfolioHtml = (html, portfolio, req) => {
         <script type="application/ld+json">${safeJson(personSchema)}</script>
     `;
 
-    // Remove conflicting metadata from the original HTML.
-    const result = html
-        .replace(/<title>[\s\S]*?<\/title>/i, "")
-        .replace(/<meta\s+name=["']description["'][^>]*>/gi, "")
-        .replace(/<meta\s+name=["']robots["'][^>]*>/gi, "")
-        .replace(/<link\s+rel=["']canonical["'][^>]*>/gi, "")
-        .replace(/<meta\s+property=["']og:[^"']+["'][^>]*>/gi, "")
-        .replace(/<meta\s+name=["']twitter:[^"']+["'][^>]*>/gi, "")
-        .replace(/<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, "");
+    const cleanedHtml = removeExistingSeoMetadata(html);
 
-    return result.replace(
+    return cleanedHtml.replace(
+        "</head>",
+        `${metadata}\n</head>`
+    );
+};
+
+// Generate SEO metadata for invalid portfolio URLs
+const createNotFoundHtml = (html) => {
+    const metadata = `
+        <title>Portfolio Not Found | CodeFolio</title>
+        <meta
+            name="description"
+            content="The requested developer portfolio could not be found on CodeFolio."
+        >
+        <meta name="robots" content="noindex, nofollow">
+    `;
+
+    const cleanedHtml = removeExistingSeoMetadata(html);
+
+    return cleanedHtml.replace(
         "</head>",
         `${metadata}\n</head>`
     );
@@ -295,12 +323,12 @@ const createPortfolioHtml = (html, portfolio, req) => {
 if (frontendExists) {
     const htmlTemplate = fs.readFileSync(indexPath, "utf8");
 
-    // Serve static assets without automatically serving index.html.
+    // Serve static assets without automatically serving index.html
     app.use(express.static(clientDist, {
         index: false
     }));
 
-    // Handle portfolio URLs and React Router pages.
+    // Handle portfolio URLs and React Router pages
     app.use(async (req, res, next) => {
         if (req.method !== "GET") {
             return next();
@@ -320,6 +348,7 @@ if (frontendExists) {
             pathname.length > 0 &&
             !pathname.includes("/");
 
+        // Public portfolio route: /username
         if (
             isSingleSegment &&
             !reservedPaths.has(pathname.toLowerCase())
@@ -328,15 +357,14 @@ if (frontendExists) {
                 const portfolio =
                     await getPublicPortfolioData(pathname);
 
-                if (!portfolio) {
+                if (
+                    !portfolio ||
+                    !portfolio.user ||
+                    !portfolio.user.username
+                ) {
                     return res.status(404)
                         .type("html")
-                        .send(
-                            htmlTemplate.replace(
-                                /<title>[\s\S]*?<\/title>/i,
-                                "<title>Portfolio Not Found | CodeFolio</title>"
-                            )
-                        );
+                        .send(createNotFoundHtml(htmlTemplate));
                 }
 
                 const seoHtml = createPortfolioHtml(
@@ -355,7 +383,7 @@ if (frontendExists) {
             }
         }
 
-        // Serve other React Router pages.
+        // Serve other React Router pages
         return res.status(200)
             .type("html")
             .send(htmlTemplate);

@@ -120,29 +120,35 @@ function PublicPortfolio() {
     const { user, profile } = portfolio;
 
     // Developer information
-    const developerName = profile?.fullName || user.name;
+    const developerName =
+        profile?.fullName?.trim() ||
+        user.name ||
+        user.username;
+
     const professionalTitle =
-        profile?.professionalTitle || "Developer";
+        profile?.professionalTitle?.trim() ||
+        "Developer";
 
     const pageTitle = `${developerName} | ${professionalTitle}`;
 
     const description = (
-        profile?.bio ||
-        `Explore ${developerName}'s developer portfolio, projects, technical skills and professional experience.`
+        profile?.bio?.trim() ||
+        `Explore ${developerName}'s developer portfolio on CodeFolio. Discover projects, technical skills and professional experience.`
     )
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, 160);
 
-    // Use the configured production domain when available.
-    // Otherwise, use the current browser origin.
+    // Production domain, with browser origin as fallback
     const siteUrl = (
         import.meta.env.VITE_SITE_URL ||
         window.location.origin
     ).replace(/\/+$/, "");
 
+    const normalizedUsername = String(username || "").trim();
+
     const canonicalUrl =
-        `${siteUrl}/${encodeURIComponent(username)}`;
+        `${siteUrl}/${encodeURIComponent(normalizedUsername)}`;
 
     // Validate profile image URL
     const profileImageUrl = getValidUrl(

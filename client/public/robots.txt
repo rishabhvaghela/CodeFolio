@@ -9,4 +9,4 @@ Disallow: /projects
 Disallow: /templates
 Disallow: /settings
 
-Sitemap: https://YOUR-PRODUCTION-DOMAIN/sitemap.xml
+Sitemap: https://codefolio-rgkc.onrender.com/sitemap.xml
