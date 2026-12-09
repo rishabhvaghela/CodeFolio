@@ -35,6 +35,35 @@ const userSchema = new mongoose.Schema(
             default: "minimalist",
         },
 
+        // Email verification
+        // Default true preserves access for existing accounts.
+        // New registrations will explicitly set this to false.
+        isEmailVerified: {
+            type: Boolean,
+            default: true,
+        },
+
+        emailVerificationOTPHash: {
+            type: String,
+            default: undefined,
+        },
+
+        emailVerificationOTPExpires: {
+            type: Date,
+            default: undefined,
+        },
+
+        emailVerificationAttempts: {
+            type: Number,
+            default: 0,
+        },
+
+        emailVerificationLastSentAt: {
+            type: Date,
+            default: undefined,
+        },
+
+        // Password reset
         resetPasswordToken: {
             type: String,
             default: undefined,
@@ -50,6 +79,4 @@ const userSchema = new mongoose.Schema(
     }
 );
 
-const User = mongoose.model("User", userSchema);
-
-module.exports = User;
+module.exports = mongoose.model("User", userSchema);

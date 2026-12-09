@@ -73,7 +73,12 @@ function Register() {
                 throw new Error(data.message || "Registration failed");
             }
 
-            navigate("/login");
+            navigate("/verify-email", {
+                state: {
+                    email: formData.email,
+                    emailSent: data.emailSent,
+                },
+            });
         } catch (err) {
             setError(err.message);
         } finally {
@@ -164,7 +169,7 @@ function Register() {
                             value={formData.password}
                             onChange={handleChange}
                             required
-                            minLength={6}
+                            minLength={8}
                             autoComplete="new-password"
                             placeholder="Create a password"
                             className={inputClass}

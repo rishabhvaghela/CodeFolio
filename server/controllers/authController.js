@@ -5,10 +5,54 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const { sendBrandedEmail } = require("../utils/mailer");
 
+const OTP_EXPIRY_MS = 10 * 60 * 1000;
+const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
+const MAX_OTP_ATTEMPTS = 5;
+
+// Generate and store a hashed OTP, then send it by email.
+const sendVerificationOTP = async (user) => {
+    const otp = crypto.randomInt(100000, 1000000).toString();
+
+    user.emailVerificationOTPHash = crypto
+        .createHash("sha256")
+        .update(otp)
+        .digest("hex");
+
+    user.emailVerificationOTPExpires = new Date(
+        Date.now() + OTP_EXPIRY_MS
+    );
+
+    user.emailVerificationAttempts = 0;
+    user.emailVerificationLastSentAt = new Date();
+
+    await user.save();
+
+    await sendBrandedEmail({
+        to: user.email,
+        subject: "Verify your CodeFolio email address",
+        preheader: "Your CodeFolio verification code is ready.",
+        eyebrow: "EMAIL VERIFICATION",
+        title: "Verify your email address",
+        intro: `Hello ${user.name},`,
+        paragraphs: [
+            "Use the verification code below to activate your CodeFolio account.",
+            "This code expires in 10 minutes. Do not share it with anyone."
+        ],
+        details: [
+            {
+                label: "Verification code",
+                value: otp
+            }
+        ],
+        note: "If you did not create a CodeFolio account, you can ignore this email."
+    });
+};
+
+
 // REGISTER USER
 const registerUser = async (req, res) => {
     try {
-        const { name, username, email, password } = req.body;
+        const { name, username, email, password } = req.body || {};
 
         if (!name || !username || !email || !password) {
             return res.status(400).json({
@@ -46,7 +90,7 @@ const registerUser = async (req, res) => {
             });
         }
 
-        if (password.length < 8) {
+        if (typeof password !== "string" || password.length < 8) {
             return res.status(400).json({
                 success: false,
                 message: "Password must contain at least 8 characters",
@@ -74,17 +118,34 @@ const registerUser = async (req, res) => {
             username: cleanUsername,
             email: cleanEmail,
             password: hashedPassword,
+            isEmailVerified: false,
         });
+
+        let emailSent = true;
+
+        try {
+            await sendVerificationOTP(user);
+        } catch (emailError) {
+            emailSent = false;
+            console.error(
+                "Verification Email Error:",
+                emailError.message
+            );
+        }
 
         return res.status(201).json({
             success: true,
-            message: "Registration successful",
+            message: emailSent
+                ? "Registration successful. Please check your email for the verification code."
+                : "Account created, but the verification email could not be sent. Please request a new code.",
+            emailSent,
             user: {
                 id: user._id,
                 name: user.name,
                 username: user.username,
                 email: user.email,
                 templateId: user.templateId,
+                isEmailVerified: user.isEmailVerified,
             },
         });
 
@@ -101,6 +162,210 @@ const registerUser = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Server error during registration",
+        });
+    }
+};
+
+
+// VERIFY EMAIL OTP
+const verifyEmailOTP = async (req, res) => {
+    try {
+        const { email, otp } = req.body || {};
+
+        if (
+            !email ||
+            typeof email !== "string" ||
+            !otp ||
+            typeof otp !== "string" ||
+            !/^\d{6}$/.test(otp)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid email and 6-digit OTP",
+            });
+        }
+
+        const cleanEmail = email.trim().toLowerCase();
+
+        const user = await User.findOne({ email: cleanEmail });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "Account not found. Please register first.",
+            });
+        }
+
+        if (user.isEmailVerified !== false) {
+            return res.status(200).json({
+                success: true,
+                message: "Email is already verified. You can log in.",
+            });
+        }
+
+        if (!user.emailVerificationOTPHash) {
+            return res.status(400).json({
+                success: false,
+                message: "No active verification code. Please request a new one.",
+            });
+        }
+
+        if (
+            !user.emailVerificationOTPExpires ||
+            user.emailVerificationOTPExpires.getTime() <= Date.now()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Verification code has expired. Please request a new one.",
+            });
+        }
+
+        if (user.emailVerificationAttempts >= MAX_OTP_ATTEMPTS) {
+            return res.status(429).json({
+                success: false,
+                message: "Too many incorrect attempts. Please request a new code.",
+            });
+        }
+
+        const submittedHash = crypto
+            .createHash("sha256")
+            .update(otp)
+            .digest("hex");
+
+        const storedHash = user.emailVerificationOTPHash;
+
+        const isMatch = crypto.timingSafeEqual(
+            Buffer.from(submittedHash, "hex"),
+            Buffer.from(storedHash, "hex")
+        );
+
+        if (!isMatch) {
+            user.emailVerificationAttempts += 1;
+
+            await user.save();
+
+            const remainingAttempts = Math.max(
+                0,
+                MAX_OTP_ATTEMPTS - user.emailVerificationAttempts
+            );
+
+            return res.status(400).json({
+                success: false,
+                message: remainingAttempts > 0
+                    ? `Incorrect verification code. ${remainingAttempts} attempt(s) remaining.`
+                    : "Too many incorrect attempts. Please request a new code.",
+                remainingAttempts,
+            });
+        }
+
+        // Activate the account and make the OTP unusable.
+        user.isEmailVerified = true;
+        user.emailVerificationOTPHash = undefined;
+        user.emailVerificationOTPExpires = undefined;
+        user.emailVerificationAttempts = 0;
+        user.emailVerificationLastSentAt = undefined;
+
+        await user.save();
+
+        // Welcome email is sent after successful verification.
+        try {
+            await sendBrandedEmail({
+                to: user.email,
+                subject: "Welcome to CodeFolio!",
+                preheader: "Your CodeFolio account is now verified.",
+                eyebrow: "WELCOME TO CODEFOLIO",
+                title: "Your account is verified!",
+                intro: `Welcome, ${user.name}!`,
+                paragraphs: [
+                    "Your email address has been successfully verified.",
+                    "You can now log in to CodeFolio and start building your developer portfolio."
+                ],
+                note: "Thank you for joining CodeFolio. Build. Showcase. Grow."
+            });
+        } catch (emailError) {
+            // Verification remains successful even if the welcome email fails.
+            console.error(
+                "Welcome Email Error:",
+                emailError.message
+            );
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Email verified successfully. You can now log in.",
+        });
+
+    } catch (error) {
+        console.error("Email Verification Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to verify email. Please try again.",
+        });
+    }
+};
+
+
+// RESEND VERIFICATION OTP
+const resendVerificationOTP = async (req, res) => {
+    try {
+        const { email } = req.body || {};
+
+        if (!email || typeof email !== "string") {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide your email address",
+            });
+        }
+
+        const cleanEmail = email.trim().toLowerCase();
+
+        const user = await User.findOne({ email: cleanEmail });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "Account not found. Please register first.",
+            });
+        }
+
+        if (user.isEmailVerified !== false) {
+            return res.status(400).json({
+                success: false,
+                message: "This email address is already verified.",
+            });
+        }
+
+        if (user.emailVerificationLastSentAt) {
+            const elapsed =
+                Date.now() - user.emailVerificationLastSentAt.getTime();
+
+            if (elapsed < OTP_RESEND_COOLDOWN_MS) {
+                const remainingSeconds = Math.ceil(
+                    (OTP_RESEND_COOLDOWN_MS - elapsed) / 1000
+                );
+
+                return res.status(429).json({
+                    success: false,
+                    message: `Please wait ${remainingSeconds} seconds before requesting another code.`,
+                    remainingSeconds,
+                });
+            }
+        }
+
+        await sendVerificationOTP(user);
+
+        return res.status(200).json({
+            success: true,
+            message: "A new verification code has been sent to your email.",
+        });
+
+    } catch (error) {
+        console.error("Resend OTP Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to send verification code. Please try again later.",
         });
     }
 };
@@ -138,6 +403,15 @@ const loginUser = async (req, res) => {
             });
         }
 
+        if (user.isEmailVerified === false) {
+            return res.status(403).json({
+                success: false,
+                message: "Please verify your email address before logging in.",
+                requiresEmailVerification: true,
+                email: user.email,
+            });
+        }
+
         const token = jwt.sign(
             { userId: user._id },
             process.env.JWT_SECRET,
@@ -154,6 +428,7 @@ const loginUser = async (req, res) => {
                 username: user.username,
                 email: user.email,
                 templateId: user.templateId,
+                isEmailVerified: user.isEmailVerified,
             },
         });
 
@@ -184,7 +459,6 @@ const forgotPassword = async (req, res) => {
 
         const user = await User.findOne({ email: cleanEmail });
 
-        // Use the same response whether the account exists or not.
         const successMessage =
             "If an account exists with this email, a password reset link will be sent.";
 
@@ -195,10 +469,8 @@ const forgotPassword = async (req, res) => {
             });
         }
 
-        // Generate a secure random token.
         const resetToken = crypto.randomBytes(32).toString("hex");
 
-        // Store only the SHA-256 hash in MongoDB.
         const hashedToken = crypto
             .createHash("sha256")
             .update(resetToken)
@@ -236,7 +508,6 @@ const forgotPassword = async (req, res) => {
                 note: "If you did not request a password reset, you can ignore this email. Your current password will remain unchanged."
             });
         } catch (emailError) {
-            // Do not leave an unusable reset token behind.
             user.resetPasswordToken = undefined;
             user.resetPasswordExpires = undefined;
             await user.save();
@@ -280,7 +551,6 @@ const resetPassword = async (req, res) => {
             });
         }
 
-        // Hash the received token to compare with the stored hash.
         const hashedToken = crypto
             .createHash("sha256")
             .update(token)
@@ -300,7 +570,6 @@ const resetPassword = async (req, res) => {
 
         user.password = await bcrypt.hash(password, 12);
 
-        // Make the reset link unusable after successful reset.
         user.resetPasswordToken = undefined;
         user.resetPasswordExpires = undefined;
 
@@ -390,6 +659,8 @@ const changePassword = async (req, res) => {
 
 module.exports = {
     registerUser,
+    verifyEmailOTP,
+    resendVerificationOTP,
     loginUser,
     forgotPassword,
     resetPassword,

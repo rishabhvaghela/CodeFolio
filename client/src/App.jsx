@@ -22,8 +22,10 @@ import ResetPassword from "./pages/ResetPassword";
 import Settings from "./pages/Settings";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import VerifyEmail from "./pages/VerifyEmail";
 
 import FirstVisitLoader from "./components/FirstVisitLoader";
+
 
 const FIRST_VISIT_KEY = "codefolio_first_visit_loader_seen";
 
@@ -57,7 +59,7 @@ function AppContent() {
             await Promise.all(
                 images.map((image) => {
                     if (image.complete) {
-                        return image.decode?.().catch(() => {});
+                        return image.decode?.().catch(() => { });
                     }
 
                     return new Promise((resolve) => {
@@ -119,6 +121,7 @@ function AppContent() {
                 {/* Authentication */}
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
+                <Route path="/verify-email" element={<VerifyEmail />} />
                 <Route
                     path="/forgot-password"
                     element={<ForgotPassword />}

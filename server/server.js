@@ -130,6 +130,7 @@ const reservedPaths = new Set([
     "api",
     "login",
     "register",
+    "verify-email",
     "dashboard",
     "profile",
     "portfolio-profile",
