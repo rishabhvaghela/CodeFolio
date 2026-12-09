@@ -56,6 +56,7 @@ const getPortfolioProfile = async (req, res) => {
             ...legacy,
             ...current,
             fullName: current.fullName || legacy.fullName || "",
+            shortIntro: current.shortIntro || legacy.shortIntro || "",
             bio: current.bio || legacy.bio || "",
             resumeUrl: current.resumeUrl || legacy.resumeUrl || "",
             socialLinks: Object.fromEntries(
@@ -89,6 +90,7 @@ const updatePortfolioProfile = async (req, res) => {
         const allowed = [
             "fullName",
             "professionalTitle",
+            "shortIntro",
             "profileImage",
             "bio",
             "location",
@@ -107,6 +109,7 @@ const updatePortfolioProfile = async (req, res) => {
         const maxLengths = {
             fullName: 100,
             professionalTitle: 120,
+            shortIntro: 300,
             profileImage: 2048,
             bio: 2000,
             location: 120,

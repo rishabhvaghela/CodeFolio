@@ -105,9 +105,11 @@ function MinimalistTemplate({ portfolio }) {
                             </div>
 
                             <div>
-                                <p className="mb-4 text-sm leading-7 text-[#77766f]">
-                                    I enjoy building meaningful digital experiences
-                                    through thoughtful design, technology and creativity.
+                                <p className="mb-4 whitespace-pre-line text-sm leading-7 text-[#77766f]">
+                                    {profile?.shortIntro?.trim() ||
+                                        (profile?.bio?.trim()
+                                            ? profile.bio.trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.slice(0, 2).join(" ").trim()
+                                            : "I enjoy building meaningful digital experiences through thoughtful design, technology and creativity.")}
                                 </p>
 
                                 <div className="flex flex-wrap gap-3">

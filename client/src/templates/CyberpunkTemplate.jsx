@@ -176,9 +176,11 @@ function CyberpunkTemplate({ portfolio }) {
                             )}
                         </div>
 
-                        {profile.bio && (
+                        {(profile.shortIntro?.trim() || profile.bio?.trim()) && (
                             <p className="mt-8 max-w-xl whitespace-pre-line break-words text-sm leading-8 text-white/50 sm:text-base">
-                                {profile.bio}
+                                {profile.shortIntro?.trim() ||
+                                    (profile.bio.trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.slice(0, 2).join(" ").trim() ||
+                                        profile.bio.trim())}
                             </p>
                         )}
 
@@ -492,11 +494,10 @@ function CyberpunkTemplate({ portfolio }) {
                                             className={`group min-w-0 ${isFeatured ? "md:col-span-2" : ""}`}
                                         >
                                             <div
-                                                className={`grid h-full overflow-hidden border border-white/10 bg-[#0D0D0D] transition duration-500 hover:border-[#3B82F6]/40 ${
-                                                    isFeatured
+                                                className={`grid h-full overflow-hidden border border-white/10 bg-[#0D0D0D] transition duration-500 hover:border-[#3B82F6]/40 ${isFeatured
                                                         ? "md:grid-cols-[1.2fr_0.8fr]"
                                                         : "grid-cols-1"
-                                                }`}
+                                                    }`}
                                             >
                                                 <div className="relative overflow-hidden bg-[#111111]">
                                                     {screenshotUrl ? (
@@ -504,11 +505,10 @@ function CyberpunkTemplate({ portfolio }) {
                                                             src={screenshotUrl}
                                                             alt={`${project.title} screenshot`}
                                                             loading="lazy"
-                                                            className={`w-full object-cover transition duration-700 group-hover:scale-[1.035] ${
-                                                                isFeatured
+                                                            className={`w-full object-cover transition duration-700 group-hover:scale-[1.035] ${isFeatured
                                                                     ? "aspect-[16/10] h-full min-h-[280px]"
                                                                     : "aspect-[16/10]"
-                                                            }`}
+                                                                }`}
                                                             onError={(e) => {
                                                                 e.currentTarget.style.display = "none";
                                                             }}
@@ -711,7 +711,7 @@ function CyberpunkTemplate({ portfolio }) {
                         </div>
 
                         <div className="min-w-0 border border-[#3B82F6]/25 bg-[#111111] p-5 sm:p-8 lg:p-10 shadow-[0_0_35px_rgba(59,130,246,0.06)]">
-                            
+
 
                             <ContactForm username={user.username} variant="dark" />
                         </div>

@@ -20,6 +20,7 @@ const EMPTY_PROFILE = {
     fullName: "",
     professionalTitle: "",
     profileImage: "",
+    shortIntro: "",
     bio: "",
     location: "",
     contactEmail: "",
@@ -122,6 +123,7 @@ export default function PortfolioProfile() {
             setProfile({
                 ...EMPTY_PROFILE,
                 ...(profileData.profile || {}),
+                shortIntro: profileData.profile?.shortIntro || "",
                 socialLinks: {
                     ...EMPTY_PROFILE.socialLinks,
                     ...(profileData.profile?.socialLinks || {}),
@@ -325,6 +327,7 @@ export default function PortfolioProfile() {
             setProfile({
                 ...EMPTY_PROFILE,
                 ...data.profile,
+                shortIntro: data.profile?.shortIntro || "",
                 socialLinks: {
                     ...EMPTY_PROFILE.socialLinks,
                     ...data.profile.socialLinks,
@@ -510,14 +513,12 @@ export default function PortfolioProfile() {
                         </Link>
                     </div>
 
-                    {/* Success message */}
                     {notice && (
                         <p className="mb-5 break-words border border-green-500/30 bg-green-500/10 p-3 text-sm text-green-500">
                             {notice}
                         </p>
                     )}
 
-                    {/* Error message */}
                     {error && (
                         <p className="mb-5 break-words border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500">
                             {error}
@@ -540,7 +541,6 @@ export default function PortfolioProfile() {
                                 onSubmit={saveProfile}
                                 className="min-w-0 space-y-5 sm:space-y-6"
                             >
-
                                 {/* Basic Information */}
                                 <section className={`min-w-0 border p-4 sm:p-5 md:p-6 ${panel}`}>
                                     <div className="mb-5 flex items-center gap-3">
@@ -558,7 +558,6 @@ export default function PortfolioProfile() {
                                     </div>
 
                                     <div className="grid min-w-0 gap-5 md:grid-cols-2">
-
                                         <div className="min-w-0">
                                             <label className={label}>
                                                 Full Name
@@ -594,7 +593,6 @@ export default function PortfolioProfile() {
                                             </label>
 
                                             <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
-
                                                 <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden border border-white/10 bg-black">
                                                     {profile.profileImage ? (
                                                         <img
@@ -800,9 +798,31 @@ export default function PortfolioProfile() {
                                         </div>
                                     </div>
 
+                                    {/* Short Hero Introduction */}
                                     <div className="mt-5 min-w-0">
                                         <label className={label}>
-                                            About Me
+                                            Short Introduction (Hero Section)
+                                        </label>
+
+                                        <textarea
+                                            className={field}
+                                            rows="3"
+                                            name="shortIntro"
+                                            value={profile.shortIntro}
+                                            onChange={change}
+                                            placeholder="Write a short introduction displayed beside your profile photo..."
+                                        />
+
+                                        <p className="mt-2 text-xs text-gray-500">
+                                            Keep it short and engaging. This appears
+                                            in your portfolio Hero section.
+                                        </p>
+                                    </div>
+
+                                    {/* Full About Me */}
+                                    <div className="mt-5 min-w-0">
+                                        <label className={label}>
+                                            About Me (Full Description)
                                         </label>
 
                                         <textarea
