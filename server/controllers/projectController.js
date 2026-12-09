@@ -1,5 +1,25 @@
 
 const Project = require("../models/Project");
+const cloudinary = require("../config/cloudinary");
+const crypto = require("crypto");
+
+// Upload buffer to Cloudinary.
+const uploadToCloudinary = (buffer, options) => {
+    return new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+            options,
+            (error, result) => {
+                if (error) {
+                    return reject(error);
+                }
+
+                resolve(result);
+            }
+        );
+
+        stream.end(buffer);
+    });
+};
 
 // CREATE PROJECT
 const createProject = async (req, res) => {
@@ -149,6 +169,85 @@ const updateProject = async (req, res) => {
 };
 
 
+// UPLOAD PROJECT SCREENSHOT TO CLOUDINARY
+const uploadProjectScreenshot = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a project screenshot."
+            });
+        }
+
+        // Verify project ownership before uploading.
+        const existingProject = await Project.findOne({
+            _id: req.params.id,
+            userId: req.userId
+        });
+
+        if (!existingProject) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found"
+            });
+        }
+
+        const result = await uploadToCloudinary(
+            req.file.buffer,
+            {
+                resource_type: "image",
+                folder: "codefolio/project-screenshots",
+                public_id: crypto.randomUUID(),
+                transformation: [
+                    {
+                        quality: "auto",
+                        fetch_format: "auto"
+                    }
+                ]
+            }
+        );
+
+        const screenshot = result.secure_url;
+
+        const project = await Project.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                userId: req.userId
+            },
+            {
+                $set: { screenshot }
+            },
+            {
+                returnDocument: "after",
+                runValidators: true
+            }
+        );
+
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Project screenshot uploaded successfully.",
+            screenshot,
+            project
+        });
+
+    } catch (error) {
+        console.error("Project Screenshot Upload Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to upload project screenshot."
+        });
+    }
+};
+
+
 // DELETE PROJECT
 const deleteProject = async (req, res) => {
     try {
@@ -184,5 +283,6 @@ module.exports = {
     createProject,
     getProjects,
     updateProject,
+    uploadProjectScreenshot,
     deleteProject
 };

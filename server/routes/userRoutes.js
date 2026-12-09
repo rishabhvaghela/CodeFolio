@@ -3,8 +3,11 @@ const express = require("express");
 const router = express.Router();
 
 const protect = require("../middleware/authMiddleware");
-const upload = require("../middleware/profileImageUpload");
-const resumeUpload = require("../middleware/resumeUpload");
+
+const {
+    imageUpload,
+    resumeUpload
+} = require("../middleware/cloudinaryUpload");
 
 const {
     getProfile,
@@ -18,23 +21,22 @@ const {
     uploadResume
 } = require("../controllers/portfolioProfileController");
 
-// Account profile routes
+// Basic user profile
 router.get("/profile", protect, getProfile);
 router.put("/profile", protect, updateProfile);
 
-// Portfolio profile routes
+// Portfolio profile
 router.get("/portfolio-profile", protect, getPortfolioProfile);
 router.put("/portfolio-profile", protect, updatePortfolioProfile);
 
-// Profile image upload
+// Cloudinary uploads
 router.post(
     "/portfolio-profile/upload-image",
     protect,
-    upload.single("profileImage"),
+    imageUpload.single("profileImage"),
     uploadProfileImage
 );
 
-// Resume upload
 router.post(
     "/portfolio-profile/upload-resume",
     protect,

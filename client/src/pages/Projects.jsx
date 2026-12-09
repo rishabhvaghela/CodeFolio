@@ -9,6 +9,7 @@ import {
     ExternalLink,
     X,
     Save,
+    ImagePlus,
 } from "lucide-react";
 
 import Sidebar from "../components/Sidebar.jsx";
@@ -65,6 +66,9 @@ function Projects() {
     const [editingId, setEditingId] = useState(null);
     const [showForm, setShowForm] = useState(false);
 
+    const [screenshotFile, setScreenshotFile] = useState(null);
+    const [screenshotPreview, setScreenshotPreview] = useState("");
+
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
@@ -111,6 +115,35 @@ function Projects() {
         }));
     };
 
+    // HANDLE SCREENSHOT SELECTION
+    const handleScreenshotChange = (e) => {
+        const file = e.target.files?.[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            setError("Only JPG, PNG and WebP images are allowed.");
+            e.target.value = "";
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            setError("Screenshot size must be less than 2 MB.");
+            e.target.value = "";
+            return;
+        }
+
+        setScreenshotFile(file);
+        setScreenshotPreview(URL.createObjectURL(file));
+        setError("");
+    };
+
     // ADD TECHNOLOGY
     const addTechnology = () => {
         const tech = techInput.trim();
@@ -150,6 +183,8 @@ function Projects() {
         setEditingId(null);
         setFormData(emptyForm);
         setTechInput("");
+        setScreenshotFile(null);
+        setScreenshotPreview("");
         setMessage("");
         setError("");
         setShowForm(true);
@@ -168,6 +203,9 @@ function Projects() {
             screenshot: project.screenshot || "",
         });
 
+        setScreenshotFile(null);
+        setScreenshotPreview(project.screenshot || "");
+
         setTechInput("");
         setMessage("");
         setError("");
@@ -179,7 +217,7 @@ function Projects() {
         });
     };
 
-    // SAVE PROJECT
+    // SAVE PROJECT AND UPLOAD SCREENSHOT
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -208,12 +246,52 @@ function Projects() {
                 throw new Error(data.message || "Failed to save project");
             }
 
-            setMessage(data.message);
+            const projectId = editingId || data.project?._id;
+
+            if (!projectId) {
+                throw new Error("Project saved, but project ID was not returned.");
+            }
+
+            // Upload screenshot separately.
+            if (screenshotFile) {
+                const uploadData = new FormData();
+
+                uploadData.append("screenshot", screenshotFile);
+
+                const uploadResponse = await fetch(
+                    `${API_URL}/${projectId}/upload-screenshot`,
+                    {
+                        method: "POST",
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                        body: uploadData,
+                    }
+                );
+
+                const uploadResult = await uploadResponse.json();
+
+                if (!uploadResponse.ok) {
+                    throw new Error(
+                        uploadResult.message || "Screenshot upload failed."
+                    );
+                }
+            }
+
+            setMessage(
+                screenshotFile
+                    ? "Project and screenshot saved successfully!"
+                    : data.message
+            );
+
             setShowForm(false);
             setFormData(emptyForm);
             setEditingId(null);
+            setScreenshotFile(null);
+            setScreenshotPreview("");
 
             await fetchProjects();
+
         } catch (err) {
             setError(err.message);
         } finally {
@@ -422,19 +500,65 @@ function Projects() {
                                     />
                                 </div>
 
+                                {/* PROJECT SCREENSHOT UPLOAD */}
                                 <div className="min-w-0">
                                     <label className={`block text-sm mb-2 ${colors.label}`}>
-                                        Screenshot URL
+                                        Project Screenshot
                                     </label>
 
-                                    <input
-                                        type="url"
-                                        name="screenshot"
-                                        value={formData.screenshot}
-                                        onChange={handleChange}
-                                        placeholder="https://example.com/screenshot.png"
-                                        className={`w-full min-w-0 border p-3 outline-none ${colors.input}`}
-                                    />
+                                    <label className={`flex flex-col items-center justify-center gap-3 border border-dashed p-6 cursor-pointer transition-colors ${isDark
+                                        ? "border-white/20 hover:border-white/50"
+                                        : "border-gray-300 hover:border-gray-600"
+                                        }`}>
+                                        <ImagePlus
+                                            size={30}
+                                            className={colors.muted}
+                                        />
+
+                                        <span className={`text-sm text-center ${colors.label}`}>
+                                            Click to select a project screenshot
+                                        </span>
+
+                                        <span className={`text-xs ${colors.muted}`}>
+                                            JPG, PNG or WebP · Maximum 2 MB
+                                        </span>
+
+                                        <input
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            onChange={handleScreenshotChange}
+                                            className="hidden"
+                                        />
+                                    </label>
+
+                                    {screenshotPreview && (
+                                        <div className="mt-4">
+                                            <p className={`text-sm mb-2 ${colors.label}`}>
+                                                Screenshot Preview
+                                            </p>
+
+                                            <img
+                                                src={screenshotPreview}
+                                                alt="Project screenshot preview"
+                                                className="w-full max-h-64 object-contain border border-white/10"
+                                            />
+
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setScreenshotFile(null);
+                                                    setScreenshotPreview("");
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        screenshot: "",
+                                                    }));
+                                                }}
+                                                className="text-red-500 text-sm mt-3 hover:text-red-400"
+                                            >
+                                                Remove Screenshot
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
 
                                 <button

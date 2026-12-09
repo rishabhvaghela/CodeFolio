@@ -1,6 +1,8 @@
 
 const PortfolioProfile = require("../models/PortfolioProfile");
 const Profile = require("../models/Profile");
+const cloudinary = require("../config/cloudinary");
+const crypto = require("crypto");
 
 const URL_FIELDS = ["profileImage", "resumeUrl"];
 const SOCIAL_FIELDS = ["github", "linkedin", "twitter", "website"];
@@ -19,6 +21,24 @@ const isValidHttpUrl = (value) => {
     } catch {
         return false;
     }
+};
+
+// Upload buffer to Cloudinary.
+const uploadToCloudinary = (buffer, options) => {
+    return new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+            options,
+            (error, result) => {
+                if (error) {
+                    return reject(error);
+                }
+
+                resolve(result);
+            }
+        );
+
+        stream.end(buffer);
+    });
 };
 
 // Get portfolio profile.
@@ -84,7 +104,6 @@ const updatePortfolioProfile = async (req, res) => {
             }
         }
 
-        // Maximum field lengths.
         const maxLengths = {
             fullName: 100,
             professionalTitle: 120,
@@ -104,7 +123,7 @@ const updatePortfolioProfile = async (req, res) => {
             }
         }
 
-        // Validate external URLs and local uploaded files.
+        // Keep support for existing local uploads and external URLs.
         for (const field of URL_FIELDS) {
             const value = updates[field];
 
@@ -204,7 +223,7 @@ const updatePortfolioProfile = async (req, res) => {
     }
 };
 
-// Upload profile image.
+// Upload profile image to Cloudinary.
 const uploadProfileImage = async (req, res) => {
     try {
         if (!req.file) {
@@ -214,8 +233,22 @@ const uploadProfileImage = async (req, res) => {
             });
         }
 
-        const profileImage =
-            `/uploads/profile-images/${req.file.filename}`;
+        const result = await uploadToCloudinary(
+            req.file.buffer,
+            {
+                resource_type: "image",
+                folder: "codefolio/profile-images",
+                public_id: crypto.randomUUID(),
+                transformation: [
+                    {
+                        quality: "auto",
+                        fetch_format: "auto"
+                    }
+                ]
+            }
+        );
+
+        const profileImage = result.secure_url;
 
         const profile = await PortfolioProfile.findOneAndUpdate(
             { userId: req.userId },
@@ -248,7 +281,7 @@ const uploadProfileImage = async (req, res) => {
     }
 };
 
-// Upload resume PDF.
+// Upload resume PDF to Cloudinary.
 const uploadResume = async (req, res) => {
     try {
         if (!req.file) {
@@ -258,8 +291,16 @@ const uploadResume = async (req, res) => {
             });
         }
 
-        const resumeUrl =
-            `/uploads/resumes/${req.file.filename}`;
+        const result = await uploadToCloudinary(
+            req.file.buffer,
+            {
+                resource_type: "raw",
+                folder: "codefolio/resumes",
+                public_id: `${crypto.randomUUID()}.pdf`
+            }
+        );
+
+        const resumeUrl = result.secure_url;
 
         const profile = await PortfolioProfile.findOneAndUpdate(
             { userId: req.userId },
