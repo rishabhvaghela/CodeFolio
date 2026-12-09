@@ -1,9 +1,12 @@
 
 import { API_ORIGIN } from "../config/api";
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 function ContactForm({ username, variant = "dark" }) {
     const isLight = variant === "light";
+
+    // Prevent duplicate form submissions
+    const submissionLock = useRef(false);
 
     const [formData, setFormData] = useState({
         name: "",
@@ -50,7 +53,8 @@ function ContactForm({ username, variant = "dark" }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (loading) return;
+        // Synchronous lock: prevents duplicate API requests
+        if (submissionLock.current) return;
 
         if (formData.message.trim().length < 10) {
             setFeedback("Please enter a message with at least 10 characters.");
@@ -58,6 +62,8 @@ function ContactForm({ username, variant = "dark" }) {
             return;
         }
 
+        // Lock immediately, before starting the request
+        submissionLock.current = true;
         setLoading(true);
         setFeedback("");
         setFeedbackType("");
@@ -85,11 +91,14 @@ function ContactForm({ username, variant = "dark" }) {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "Unable to send your message.");
+                throw new Error(
+                    data.message || "Unable to send your message."
+                );
             }
 
             setFeedback(
-                data.message || "Your message was sent successfully. Thank you for reaching out!"
+                data.message ||
+                "Your message was sent successfully. Thank you for reaching out!"
             );
             setFeedbackType("success");
 
@@ -99,13 +108,18 @@ function ContactForm({ username, variant = "dark" }) {
                 topic: "",
                 message: "",
             });
+
         } catch (error) {
             setFeedback(
                 error.message || "Something went wrong. Please try again."
             );
             setFeedbackType("error");
+
         } finally {
             setLoading(false);
+
+            // Allow another submission after the request finishes
+            submissionLock.current = false;
         }
     };
 
@@ -113,18 +127,22 @@ function ContactForm({ username, variant = "dark" }) {
         <form onSubmit={handleSubmit} className="w-full space-y-6">
 
             {/* Form introduction */}
-            <div className={`border-b pb-6 ${
-                isLight ? "border-black/10" : "border-white/10"
-            }`}>
+            <div
+                className={`border-b pb-6 ${
+                    isLight ? "border-black/10" : "border-white/10"
+                }`}
+            >
                 <div className="flex items-center justify-between gap-4">
                     <div>
                         <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-600">
                             Contact Form
                         </p>
 
-                        <h3 className={`font-serif text-2xl sm:text-3xl ${
-                            isLight ? "text-[#20201e]" : "text-white"
-                        }`}>
+                        <h3
+                            className={`font-serif text-2xl sm:text-3xl ${
+                                isLight ? "text-[#20201e]" : "text-white"
+                            }`}
+                        >
                             Send me a message.
                         </h3>
                     </div>
@@ -132,6 +150,7 @@ function ContactForm({ username, variant = "dark" }) {
                     <span className="hidden items-center gap-2 text-xs sm:flex">
                         <span className="h-2 w-2 rounded-full bg-green-500" />
                         <span className={mutedText}>Open to inquiries</span>
+                        <span className="text-xl text-blue-600">✳</span>
                     </span>
                 </div>
 
@@ -267,15 +286,18 @@ function ContactForm({ username, variant = "dark" }) {
                         <span className="font-semibold">
                             {feedbackType === "success" ? "✓" : "!"}
                         </span>
+
                         <p className="break-words">{feedback}</p>
                     </div>
                 </div>
             )}
 
             {/* Privacy note */}
-            <div className={`flex items-start gap-3 border-t pt-5 ${
-                isLight ? "border-black/10" : "border-white/10"
-            }`}>
+            <div
+                className={`flex items-start gap-3 border-t pt-5 ${
+                    isLight ? "border-black/10" : "border-white/10"
+                }`}
+            >
                 <span className="text-blue-600">✉</span>
 
                 <p className={`text-xs leading-6 ${mutedText}`}>

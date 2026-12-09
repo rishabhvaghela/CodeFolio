@@ -481,11 +481,6 @@ function MinimalistTemplate({ portfolio }) {
                     </div>
 
                     <div className="self-center border border-black/10 bg-[#f7f6f2] p-5 sm:p-9 md:p-12">
-                        <div className="mb-8 flex items-center justify-between">
-                            <h3 className="font-serif text-2xl">Send a message</h3>
-                            <span className="text-xl text-blue-600">✳</span>
-                        </div>
-
                         <ContactForm username={user.username} variant="light" />
                     </div>
                 </div>

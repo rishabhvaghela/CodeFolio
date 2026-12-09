@@ -711,21 +711,7 @@ function CyberpunkTemplate({ portfolio }) {
                         </div>
 
                         <div className="min-w-0 border border-[#3B82F6]/25 bg-[#111111] p-5 sm:p-8 lg:p-10 shadow-[0_0_35px_rgba(59,130,246,0.06)]">
-                            <div className="mb-8 flex items-center justify-between border-b border-white/10 pb-5">
-                                <p
-                                    className="text-xs font-semibold uppercase tracking-[0.15em]"
-                                    style={monoFont}
-                                >
-                                    Send A Message
-                                </p>
-
-                                <span
-                                    className="text-[9px] uppercase tracking-widest text-[#3B82F6]"
-                                    style={monoFont}
-                                >
-                                    Online / 001
-                                </span>
-                            </div>
+                            
 
                             <ContactForm username={user.username} variant="dark" />
                         </div>
